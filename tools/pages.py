@@ -181,13 +181,13 @@ def room_page(room: dict, folder: pathlib.Path, names: list[str], package: pathl
     topic = f'<p>What it is about: <strong>{e(room["topic"])}</strong>.</p>' if room["topic"] else ""
     facts = {
         "Level": level(room),
-        "Flags": f'{len(room["flags"])}, for {room["points"]} points',
+        "Flags": f'{len(room["flags"])}, for {int(room["points"])} points',
         "Students need": "Kali" if room["needsKali"] else "A browser",
         "Players": "Two, against each other" if room["players"] > 1 else "",
         "Machines": str(len(room["machines"]) + 1) if room["machines"] else "",
         "AI model": "Yes, on the server" if room["usesAi"] else "",
-        "Memory": f'{room["memoryMb"]} MB for each {"pair" if room["players"] > 1 else "student"}' if room["memoryMb"] else "",
-        "Version": str(room["version"]),
+        "Memory": f'{int(room["memoryMb"])} MB for each {"pair" if room["players"] > 1 else "student"}' if room["memoryMb"] else "",
+        "Version": str(int(room["version"])),
         "Made by": e(room["author"]),
     }
     others = sorted((r for r in index if r["category"] == room["category"] and r is not room),

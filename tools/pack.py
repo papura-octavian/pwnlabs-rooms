@@ -28,6 +28,13 @@ LEVELS = ("Intro", "Easy", "Medium", "Hard")
 # Machines that come with pwnlabs, so no room brings them.
 WITH_PWNLABS = ("code-runner", "page-reader")
 NOT_PACKED = ("cover.webp", "README.md")
+LARGEST_MB = 20
+
+
+NAMES = {str: "a text", int: "a number above 0", bool: "true or false", list: "a list"}
+FIELDS = (("title", str, True), ("description", str, True), ("containerPort", int, True), ("points", int, True), ("flags", list, True),
+          ("topic", str, False), ("author", str, False), ("version", int, False), ("players", int, False), ("usualMemoryMb", int, False),
+          ("needsKali", bool, False), ("usesAi", bool, False), ("companions", list, False))
 
 
 def problems(folder: pathlib.Path, room: dict) -> list[str]:
@@ -41,18 +48,29 @@ def problems(folder: pathlib.Path, room: dict) -> list[str]:
     need(room.get("slug") == folder.name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", folder.name) and len(folder.name) <= 40,
          "slug must be the name of the folder: at most 40 lower-case letters, digits and dashes")
     need(folder.name not in pages.RESERVED, "this slug is the name of a page of the website")
-    for key in ("title", "description", "containerPort", "points"):
-        need(bool(room.get(key)), f"{key} is missing")
+    # A link could put a file of the computer that packs the room into the public zip.
+    links = [file.name for file in (folder, *folder.rglob("*")) if file.is_symlink()]
+    need(not links, f"links to other files are not allowed: {', '.join(links)}")
+    if links:
+        return found
+    need(sum(file.stat().st_size for file in folder.rglob("*") if file.is_file()) <= LARGEST_MB * 1_000_000, f"the folder is larger than {LARGEST_MB} MB")
+    for key, kind, must in FIELDS:
+        value = room.get(key)
+        if must or value is not None:
+            need(type(value) is kind and (kind is bool or bool(value)), f"{key} must be {NAMES[kind]}" + (", and it is missing" if value is None else ""))
     need(room.get("category") in CATEGORIES, f"category must be one of {', '.join(CATEGORIES)}")
     need(room.get("difficulty") in LEVELS, f"difficulty must be one of {', '.join(LEVELS)}")
-    need(isinstance(room.get("version", 1), int) and room.get("version", 1) >= 1, "version must be 1 or more")
+    need(all(room.get(key, 1) >= 1 for key, kind, _ in FIELDS if kind is int and type(room.get(key, 1)) is int), "numbers must be above 0")
     flags = room.get("flags", [])
-    need(bool(flags) and all(flag.get("key") and flag.get("title") and "hint" in flag for flag in flags), "every flag needs key, title and hint")
+    need(bool(flags) and all(type(flag.get(key)) is str and flag[key] for flag in flags for key in ("key", "title", "hint")), "every flag needs key, title and hint")
     need(len({flag.get("key") for flag in flags}) == len(flags), "two flags have the same key")
     for name in ("Dockerfile", "README.md", "cover.webp"):
-        need((folder / name).exists(), f"{name} is missing")
+        need((folder / name).is_file(), f"{name} is missing")
+    cover = folder / "cover.webp"
+    need(not cover.is_file() or re.match(rb"RIFF....WEBP", cover.read_bytes()[:12], re.S), "cover.webp is not a WebP picture")
     for companion in room.get("companions", []):
         machine = re.fullmatch(r"pwnlabs/([a-z0-9-]+)(:latest)?", companion.get("image", ""))
+        need(bool(re.fullmatch(r"[a-z][a-z0-9-]{0,31}", str(companion.get("name")))), "a companion needs a name of lower-case letters, digits and dashes")
         need(bool(machine) and (machine[1] in WITH_PWNLABS or (folder / "companions" / machine[1] / "Dockerfile").exists()),
              f"companion {companion.get('name')}: its image must be pwnlabs/<folder in companions/>")
     return found
