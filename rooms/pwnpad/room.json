@@ -1,0 +1,20 @@
+{
+  "slug": "pwnpad",
+  "title": "PwnPad Pro",
+  "description": "PwnPad Pro is a text editor that only runs with a license key. The activation portal gives you a user name and a copy of the program, but no key and no key generator.\n\nTake the program apart, work out how it checks a key, and build a valid key for your name.",
+  "category": "Reverse",
+
+  "topic": "Key checks",
+  "difficulty": "Easy",
+  "points": 25,
+  "containerPort": 8351,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "main",
+      "title": "Activated",
+      "hint": "The program never stores a valid key: it only checks a few relations between your name and the key. Find them in a decompiler and run each one backwards."
+    }
+  ]
+}

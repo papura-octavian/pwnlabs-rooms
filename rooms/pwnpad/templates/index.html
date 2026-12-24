@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PwnPad Pro</title>
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  .owner { display:flex; gap:12px; align-items:center; } .owner code { font-size:19px; font-weight:600; }
+  /* The editor the player wants to use. Locked: the text is dim and the license form lies over it. */
+  .window { border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); }
+  .titlebar { display:flex; justify-content:space-between; gap:16px; padding:9px 14px; background:var(--raised); font-size:13px; }
+  .menu { display:flex; gap:18px; padding:6px 14px; border-bottom:1px solid var(--border); font-size:13px; color:var(--muted); }
+  .paper { display:grid; min-height:350px; }
+  .paper > * { grid-area:1 / 1; }
+  .paper textarea { height:100%; padding:16px 18px; border:0; border-radius:0; resize:none; font-size:14px; line-height:1.7; }
+  .paper textarea:focus-visible { outline-offset:-2px; }
+  .locked textarea { color:var(--muted); opacity:.3; }
+  .license { z-index:1; place-self:center; width:min(390px, calc(100% - 32px)); padding:20px; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+  .license input { font-size:16px; letter-spacing:.04em; padding:10px 12px; }
+  .license [aria-invalid] { border-color:var(--danger); }
+  .statusbar { display:flex; justify-content:space-between; gap:16px; padding:6px 14px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>PwnPad Pro</h1>
+    <p>PwnPad Pro is a text editor that opens only with a license key. You have the program and a user name, but nobody sold you a key.</p>
+    <p>The program works offline, so it has to decide on its own whether a key is right. Whatever it checks is inside the file.</p>
+  </div>
+
+  <section class="part split">
+    <div class="stack">
+      <h2>Your copy</h2>
+      <p>It is registered to this name. A key made for another name does not fit.</p>
+      <div class="owner" id="owner"><code>{{ name }}</code></div>
+      <h2 style="margin-top:32px">The program</h2>
+      <p>A command line version with the same license check. It runs on Linux (x86-64) and tells you if a name and a key go together, so you can try a key there first.</p>
+      <p><a class="button" href="/download">Download pwnpad</a></p>
+    </div>
+
+    <div class="window {{ '' if flag else 'locked' }}">
+      <div class="titlebar"><span>welcome.txt</span><span class="{{ 'good' if flag else 'muted' }}">{{ 'Licensed to ' + name if flag else 'No license' }}</span></div>
+      <div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+      <div class="paper">
+        <textarea aria-label="welcome.txt" spellcheck="false" {{ '' if flag else 'disabled' }}>Welcome to PwnPad Pro 2.4
+
+- Opens files of any size
+- Finds and replaces in a whole folder
+- Never sends your text anywhere
+
+You can write here now.</textarea>
+        {% if not flag %}
+        <form class="license stack" method="post" action="/activate">
+          <h2>Enter your license key</h2>
+          <div class="field">
+            <label for="key">Key for {{ name }}</label>
+            <input id="key" name="key" value="{{ key }}" placeholder="PWN-XXXX-XXXX-XXXX" maxlength="40" autocomplete="off" spellcheck="false" required {% if error %}aria-invalid="true" aria-describedby="error"{% endif %}>
+          </div>
+          {% if error %}<p id="error" class="error" role="alert">{{ error }}</p>{% endif %}
+          <button>Activate</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="statusbar"><span>{{ 'Ready' if flag else 'Locked' }}</span><span>UTF-8</span></div>
+    </div>
+  </section>
+</div>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="main"><dt>Activated</dt><dd>Unlock PwnPad Pro with a key for your name.</dd></div>
+</dl>
+<script src="/static/room.js"></script>
+<script>
+$("owner").append(copyButton({{ name|tojson }}, "the user name"));
+{% if flag %}showFlags({ main: {{ flag|tojson }} });{% endif %}
+</script>
+</body>
+</html>

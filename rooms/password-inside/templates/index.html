@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#e7ecf2; --surface:#fff; --raised:#dde6f0; --border:#aebdd0; --text:#1b2634; --muted:#56657c; --accent:#3257b0; --on-accent:#fff; --flag:#3257b0; --on-flag:#fff; --danger:#a3321c; --success:#2f6b45; --radius:6px; }
+  h1 { font:600 46px/1.03 var(--sans); } .window { margin-top:26px; border:1px solid var(--border); border-radius:10px; overflow:hidden; box-shadow:0 14px 30px rgb(27 38 52 / 18%); } .bar { background:linear-gradient(#4a79d6,#3257b0); color:#fff; padding:9px 14px; display:flex; gap:8px; align-items:center; font-weight:600; } .bar i { width:12px; height:12px; border-radius:50%; background:#ffffff66; }
+  .body { background:#fff; padding:26px 30px; display:grid; grid-template-columns:120px minmax(0,1fr); gap:24px; align-items:center; } .logo { width:120px; } .body p { margin-top:6px; } .body .get { margin-top:16px; }
+  .enter { margin-top:30px; } h2 { font-size:20px; margin-bottom:8px; } .enter form { display:flex; gap:10px; } .enter input { font:14px var(--mono); } .note { margin-top:22px; } .note code { background:var(--raised); padding:1px 6px; border-radius:4px; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Marlin Draw 3</h1><p>An old drawing program that still asks for a license key. Nobody sells the keys any more, and the company is long gone. A key must still work, though, because the program checks it. Where could it check it against?</p></div>
+  <div class="window"><div class="bar"><i></i><i></i><i></i><span>Marlin Draw 3 &mdash; Activation</span></div>
+    <div class="body"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="20" fill="#3257b0"/><path d="M24 84c20-8 24-40 44-40 14 0 10 18 24 18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="62" r="7" fill="#9ec3ff"/><path d="M30 92h60" stroke="#9ec3ff" stroke-width="5" stroke-linecap="round"/></svg>
+      <div><h2 style="font-size:22px">Activate your copy</h2><p>The program runs in a terminal and asks for a license key. Download it and look inside: the key is checked somewhere.</p><p class="get"><a class="button" href="/activate" download>Download the program</a></p></div></div>
+  </div>
+  <section class="enter"><h2>Enter the key you found</h2><form id="key"><input id="value" required autocomplete="off" spellcheck="false" placeholder="the license key"><button>Activate</button></form><p id="msg" role="status" style="margin-top:8px"></p></section>
+  <p class="note muted">On Kali, in the folder with the file: <code>strings activate</code> lists the readable text in it. One line looks like a key. You can also just run it: <code>chmod +x activate; ./activate</code>, but it will not print the key.</p>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("key").onsubmit = async event => {
+    event.preventDefault();
+    try { const a = await ask("/api/key", { key: $("value").value }); $("msg").textContent = a.ok ? "Activated! The flag is in the bar below." : a.message; $("msg").className = a.ok ? "good" : "bad"; showFlags(a.flags || {}); }
+    catch (error) { $("msg").textContent = error.message; $("msg").className = "bad"; }
+  };
+</script>
+{% endblock %}

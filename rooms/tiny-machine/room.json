@@ -1,0 +1,19 @@
+{
+  "slug": "tiny-machine",
+  "title": "Tiny Machine",
+  "description": "TINY-1 is an invented processor with one 8-bit accumulator and seven instructions. The program in its memory reads a word, changes each letter and checks the result. Only one word gets through.\n\nThe machine never prints that word. Read the program and work it out, then feed it the word it wants.",
+  "category": "Reverse",
+  "topic": "Custom machines",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "word",
+      "title": "The word the machine wants",
+      "hint": "Take one position at a time. Start from the number in its EXPECT line and undo the instructions above it, from the bottom up."
+    }
+  ]
+}

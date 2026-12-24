@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#14110f; --surface:#1e1a16; --raised:#2a241e; --border:#403730; --text:#e5ddd0; --muted:#9a8d7c; --accent:#e06a3c; --on-accent:#1a0c04; --flag:#e06a3c; --on-flag:#1a0c04; --danger:#ff9d7a; --success:#a7cf7a; --radius:5px; }
+  h1 { font:600 44px/1.03 var(--sans); } .intro code { color:var(--accent); } .warn-band { margin-top:18px; background:#3a1c12; border:1px solid #6e3a24; border-radius:6px; padding:12px 16px; color:#ffc9a8; font-size:14px; }
+  .file { margin-top:24px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px 24px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; } .file svg { width:52px; } .file .meta b { font-family:var(--mono); } .enter { margin-top:30px; } h2 { font-size:20px; margin-bottom:8px; } .enter form { display:flex; gap:10px; } .enter input { font:14px var(--mono); }
+  .note { margin-top:22px; } .note code { background:var(--raised); padding:1px 6px; border-radius:4px; } .note pre { background:#0c0a08; border:1px solid var(--border); border-radius:5px; padding:12px 14px; margin-top:10px; font:13px/1.5 var(--mono); overflow-x:auto; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Packed Lunch</h1><p>A sample came out of the sandbox. The analysts say it is harmless and, to be safe, this copy was built so that it does nothing at all when run. The one thing worth knowing is where it would have called home. That address is packed inside it, so <code>strings</code> shows only noise.</p></div>
+  <div class="warn-band">This build does not connect anywhere. You are unpacking a config, not running malware. Still, treat files from a sandbox with care and work in your Kali lab.</div>
+  <div class="file"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M6 2h26l10 10v46H6z" fill="#2a241e" stroke="#e06a3c" stroke-width="2"/><path d="M32 2v10h10z" fill="#e06a3c"/><text x="24" y="44" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e5ddd0">ELF</text></svg>
+    <div class="meta"><b>sample</b><p class="muted">A small Linux program. Its config starts with the magic <code>PKL1</code>.</p></div><a class="button" href="/sample" download>Download</a></div>
+  <section class="enter"><h2>The call-home address</h2><form id="host"><input id="value" required autocomplete="off" spellcheck="false" placeholder="host it would contact"><button>Check</button></form><p id="msg" role="status" style="margin-top:8px"></p></section>
+  <div class="note muted"><p>The config is one record: the four letters <code>PKL1</code>, then one byte of key, then one byte of length, then the address with every byte XORed by the key. In Kali:</p>
+    <pre>xxd sample | grep -A4 PKL1        # find the record and read key, length and bytes
+# then XOR the address bytes with the key, for example in python3:
+python3 -c "b=open('sample','rb').read(); i=b.index(b'PKL1'); k,n=b[i+4],b[i+5]; print(bytes(c^k for c in b[i+6:i+6+n]).decode())"</pre>
+    <p>Or open it in Ghidra and read the loop that decodes <code>config</code>.</p></div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("host").onsubmit = async event => {
+    event.preventDefault();
+    try { const a = await ask("/api/host", { host: $("value").value }); $("msg").textContent = a.ok ? "Correct. That is where it points." : a.message; $("msg").className = a.ok ? "good" : "bad"; showFlags(a.flags || {}); }
+    catch (error) { $("msg").textContent = error.message; $("msg").className = "bad"; }
+  };
+</script>
+{% endblock %}

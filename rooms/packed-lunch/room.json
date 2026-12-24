@@ -1,0 +1,19 @@
+{
+  "slug": "packed-lunch",
+  "title": "Packed Lunch",
+  "description": "A sample came out of the sandbox. The analysts say it is harmless, and to be safe this copy was built so that it does nothing at all when run. The one thing worth knowing is where it would have called home.\n\nThat address is packed inside the file, so plain text tools show only noise. Unpack it and name the host.",
+  "category": "Reverse",
+  "topic": "Malware samples",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "host",
+      "title": "The call-home address",
+      "hint": "The config is one record that starts with the letters PKL1: a key byte, a length byte, then the address with every byte XORed by the key. Find the record, then undo the XOR."
+    }
+  ]
+}

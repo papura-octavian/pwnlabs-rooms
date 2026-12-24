@@ -1,0 +1,19 @@
+{
+  "slug": "password-inside",
+  "title": "Password Inside",
+  "description": "Marlin Draw 3 is an old drawing program that still asks for a license key. Nobody sells the keys any more and the company is gone, but the program still checks the key you type. It must compare it against something.\n\nDownload the program, look inside, and find the key.",
+  "category": "Reverse",
+  "topic": "Key checks",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "key",
+      "title": "The license key",
+      "hint": "A program that checks a password against a plain string carries that string inside the file. One command lists the readable text in a program."
+    }
+  ]
+}

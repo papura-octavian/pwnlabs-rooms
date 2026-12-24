@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0d120f; --surface:#141c17; --raised:#1e2a22; --border:#304234; --text:#c9e8d4; --muted:#7e9a87; --accent:#4fe08a; --on-accent:#05160c; --flag:#4fe08a; --on-flag:#05160c; --danger:#ff9d7a; --radius:3px; }
+  h1 { font:400 44px/1 VT323,monospace; letter-spacing:.04em; } h2 { font:400 26px/1.1 VT323,monospace; } .intro p, .isa td, .prog { font-family:var(--mono); }
+  .screen { margin-top:26px; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:28px; align-items:start; }
+  .prog { background:#06100a; border:1px solid var(--border); border-radius:6px; padding:16px 0; max-height:460px; overflow-y:auto; counter-reset:line; } .prog div { padding:2px 18px; display:grid; grid-template-columns:34px 70px 1fr; gap:14px; } .prog div::before { counter-increment:line; content:counter(line); color:var(--muted); text-align:right; } .prog .op { color:var(--accent); } .prog .expect { color:#ffd166; } .prog .load { color:#6ad0ff; }
+  .isa { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 16px 10px; } .isa h2 { margin:8px 0; } .isa td { font-size:13px; padding:4px 8px 4px 0; vertical-align:top; } .isa td:first-child { color:var(--accent); white-space:nowrap; }
+  .tape { margin-top:30px; } .tape form { display:flex; gap:10px; } .tape input { font:16px var(--mono); letter-spacing:.1em; } .hint { margin-top:10px; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>TINY-1 processor</h1><p>A processor with one 8-bit accumulator and seven instructions. The program below reads an input word, one byte at a time, changes each byte and checks the result. Only one word gets through. The machine never prints that word; you have to work it out from the program.</p></div>
+  <div class="screen">
+    <section><h2>Program in memory</h2><div class="prog" tabindex="0" aria-label="The program">{% for line in program %}<div><span class="{{ 'expect' if line.op == 'EXPECT' else 'load' if line.op == 'LOAD' else 'op' }}">{{ line.op }}</span><span>{% if line.op == 'EXPECT' %}byte {{ line.arg }} == {{ line.value }}{% elif line.op == 'LOAD' %}byte {{ line.arg }}{% elif 'arg' in line %}{{ line.arg }}{% endif %}</span></div>{% endfor %}</div></section>
+    <aside class="isa"><h2>Instructions</h2><table><tbody>{% for name, what in isa.items() %}<tr><td>{{ name }}</td><td>{{ what }}</td></tr>{% endfor %}</tbody></table></aside>
+  </div>
+  <section class="tape"><h2>Input tape ({{ length }} bytes)</h2><form id="run"><input id="input" required autocomplete="off" spellcheck="false" placeholder="the word the machine wants"><button>Run the program</button></form><p id="msg" role="status" style="margin-top:8px"></p>
+    <p class="hint muted">Reverse each position: start from the number in EXPECT and undo the instructions above it, from the bottom up. XOR undoes itself; ADD undoes SUB; a left rotate by n undoes with a left rotate by 8&minus;n. The bytes are ordinary letters.</p></section>
+</main>
+<script type="application/json" id="program">{{ program | tojson }}</script>
+{% endblock %}
+{% block script %}
+<script>
+  $("run").onsubmit = async event => {
+    event.preventDefault(); $("msg").textContent = "Running...";
+    try { const a = await ask("/api/run", { input: $("input").value }); $("msg").textContent = a.accepted ? "ACCEPTED. The machine lights up green." : "REJECTED. One of the checks failed."; $("msg").className = a.accepted ? "good" : "bad"; showFlags(a.flags || {}); }
+    catch (error) { $("msg").textContent = error.message; $("msg").className = "bad"; }
+  };
+</script>
+{% endblock %}
