@@ -9,6 +9,8 @@
   "containerPort": 8370,
   "usualMemoryMb": 39,
   "usesAi": true,
+  "aiModel": "qwen3.5:9b",
+  "version": 2,
   "players": 2,
   "flags": [
     {

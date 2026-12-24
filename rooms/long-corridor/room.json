@@ -10,6 +10,8 @@
   "usualMemoryMb": 156,
   "needsKali": true,
   "usesAi": true,
+  "aiModel": "qwen3.5:9b",
+  "version": 2,
   "flags": [
     {
       "key": "corridor",

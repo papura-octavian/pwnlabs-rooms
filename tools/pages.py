@@ -185,7 +185,7 @@ def room_page(room: dict, folder: pathlib.Path, names: list[str], package: pathl
         "Students need": "Kali" if room["needsKali"] else "A browser",
         "Players": "Two, against each other" if room["players"] > 1 else "",
         "Machines": str(len(room["machines"]) + 1) if room["machines"] else "",
-        "AI model": "Yes, on the server" if room["usesAi"] else "",
+        "AI model": e(room["aiModel"] or "") if room["usesAi"] else "",
         "Memory": f'{int(room["memoryMb"])} MB for each {"pair" if room["players"] > 1 else "student"}' if room["memoryMb"] else "",
         "Version": str(int(room["version"])),
         "Made by": e(room["author"]),

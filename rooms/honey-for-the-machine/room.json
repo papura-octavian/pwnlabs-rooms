@@ -9,6 +9,8 @@
   "containerPort": 8353,
   "usualMemoryMb": 40,
   "usesAi": true,
+  "aiModel": "qwen3.5:9b",
+  "version": 2,
   "flags": [
     {
       "key": "fooled",

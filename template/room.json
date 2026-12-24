@@ -22,6 +22,9 @@
   // true when a browser is not enough and the student needs the tools of a Kali machine.
   "needsKali": false,
 
+  // Optional, for a room that talks to an AI model: "usesAi": true and "aiModel", the model in Ollama you tested it
+  // with, for example "qwen3.5:9b". The container gets PWNLABS_AI_URL and PWNLABS_AI_MODEL.
+
   // The container gets every flag as an environment variable: "invoice" becomes PWNLABS_FLAG_INVOICE.
   "flags": [
     {
