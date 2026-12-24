@@ -1,0 +1,18 @@
+{
+  "slug": "one-byte-too-many",
+  "title": "One Byte Too Many",
+  "description": "The login of an old building door reads your name into a box of sixteen letters and never checks how much you type. Right after that box, in memory, sits the small label that says whether you are a guest or the admin.\n\nType a name long enough to run past your box and into the label. Become the admin.",
+  "category": "Pwn",
+  "topic": "Stack overflow",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "admin",
+      "title": "The neighbour variable",
+      "hint": "The name box holds 16 bytes. What you type after the 16th lands in the role next to it. The role must end up reading exactly admin."
+    }
+  ]
+}

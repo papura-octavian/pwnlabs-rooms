@@ -1,0 +1,18 @@
+{
+  "slug": "return-ticket",
+  "title": "Return Ticket",
+  "description": "When a function finishes, it jumps back to where it was called from. That address is written on the stack, right past the function's own variables.\n\nThis program reads your ticket into a small buffer and never checks the length. Write past the buffer, overwrite the return address, and send the function to a door() that nobody was supposed to call.",
+  "category": "Pwn",
+  "topic": "Stack overflow",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "flags": [
+    {
+      "key": "win",
+      "title": "The return address",
+      "hint": "The buffer is 32 bytes and the saved base pointer another 8, so the return address starts 40 bytes in. Write 40 bytes of anything, then the address of door(), as eight bytes, lowest byte first (little-endian)."
+    }
+  ]
+}

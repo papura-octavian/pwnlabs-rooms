@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0b0c10; --surface:#14161d; --raised:#1d212b; --border:#2b313d; --text:#d2d8e2; --muted:#7b8696; --accent:#ff5d73; --on-accent:#1a0407; --flag:#ff5d73; --on-flag:#1a0407; --danger:#ff9d7a; --success:#8fd46a; --radius:5px; }
+  h1 { font:600 42px/1.03 var(--sans); } h2 { font-size:19px; margin-bottom:8px; } pre.source { background:#08090d; border:1px solid var(--border); border-radius:6px; padding:16px 18px; overflow-x:auto; }
+  .guards { display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; } .guards span { background:var(--raised); border:1px solid var(--border); border-radius:99px; padding:5px 14px; font-size:13px; } .guards b { color:var(--accent); }
+  .lab { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; margin-top:24px; align-items:start; } .box { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 20px; } .box + .box { margin-top:18px; } .box code { color:var(--accent); } .leak { font-family:var(--mono); margin-top:8px; overflow-wrap:anywhere; }
+  table.g { margin-top:6px; } table.g td { font-family:var(--mono); font-size:13px; } .chain { display:grid; gap:8px; margin-top:12px; } .chain .slot { display:grid; grid-template-columns:150px minmax(0,1fr); gap:10px; align-items:center; } .chain input { font:13px var(--mono); } .steps { list-style:none; padding:0; margin-top:14px; font:13px/1.6 var(--mono); } .steps li { padding:4px 0; border-top:1px solid var(--border); } .steps .bad { color:var(--danger); } .steps .good { color:var(--success); }
+  @media (max-width:860px) { .lab { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>No place to run</h1><p>The same careless read as ever, but the building added guards. A <b>canary</b>, a secret value just past the buffer, is checked before the function returns: change it by accident and the program stops. And the memory where your input lands is marked <b>not runnable</b> (NX), so you cannot jump into your own bytes.</p><p>You can still win, but only with pieces of the program's own code, strung together. Leak the canary, keep it, and chain the gadgets so that <code>open_vault</code> is called with the right code.</p></div>
+  <section><h2>vulnerable.c</h2><pre class="source">{{ source }}</pre>
+    <div class="guards"><span><b>Canary</b> on &mdash; {{ buffer }} bytes before the canary</span><span><b>NX</b> on &mdash; input is not runnable</span><span>open_vault wants <code>0x{{ '%x' % key }}</code> to open</span></div></section>
+  <div class="lab">
+    <div><div class="box"><h2>1. Leak the canary</h2><p>The program prints one line past the end of a string, and the canary rides along. Ask for it.</p><p><button type="button" id="leakBtn">Leak the canary</button></p><p class="leak" id="leak"></p></div>
+      <div class="box"><h2>Gadgets and functions</h2><p class="muted">Already in the program. Their memory is runnable; yours is not.</p>
+        <table class="g"><tbody>{% for name, addr in gadgets.items() %}<tr><td>{{ name }}</td><td>0x{{ '%06x' % addr }}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="box"><h2>2. Build the chain and fire</h2>
+      <div class="chain">
+        <div class="slot"><span>Padding ({{ buffer }} bytes)</span><input id="pad" value="{{ buffer }}"></div>
+        <div class="slot"><span>Canary (8 bytes)</span><input id="canary" placeholder="leak it first" spellcheck="false"></div>
+        <div class="slot"><span>Saved base pointer</span><input id="bp" value="BBBBBBBB" spellcheck="false"></div>
+        <div class="slot"><span>then: pop rdi ; ret</span><input value="0x{{ '%x' % gadgets['pop rdi ; ret'] }}" readonly></div>
+        <div class="slot"><span>value for rdi</span><input id="rdi" value="0x{{ '%x' % key }}" spellcheck="false"></div>
+        <div class="slot"><span>then: open_vault</span><input value="0x{{ '%x' % gadgets['open_vault'] }}" readonly></div>
+      </div>
+      <p style="margin-top:12px"><button type="button" id="fire">Fire the chain</button></p>
+      <ul class="steps" id="steps"></ul><p class="state" id="state" role="status"></p></div>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const POP = BigInt({{ gadgets['pop rdi ; ret'] }}), VAULT = BigInt({{ gadgets['open_vault'] }});
+  let canaryHex = "";
+  function le(v) { const n = typeof v === "bigint" ? v : BigInt(v); const o = []; for (let i = 0; i < 8; i++) o.push(Number((n >> BigInt(8 * i)) & 0xffn).toString(16).padStart(2, "0")); return o.join(""); }
+  function textHex(s, n) { let h = ""; for (let i = 0; i < n; i++) h += (s.charCodeAt(i % (s.length || 1)) || 0x41).toString(16).padStart(2, "0"); return h; }
+  $("leakBtn").onclick = async () => { try { const a = await ask("/api/leak"); canaryHex = a.canary; $("canary").value = a.canary; $("leak").textContent = "canary = 0x" + a.canary + "  (" + a.note + ")"; } catch (e) { $("leak").textContent = e.message; } };
+  function payload() {
+    const pad = "41".repeat(Math.max(0, +$("pad").value));
+    const can = /^[0-9a-f]{16}$/i.test($("canary").value.trim()) ? $("canary").value.trim() : textHex($("canary").value, 8);
+    const bp = textHex($("bp").value, 8);
+    return pad + can + bp + le(POP) + le($("rdi").value.trim()) + le(VAULT);
+  }
+  $("fire").onclick = async () => {
+    try {
+      const a = await ask("/api/send", { hex: payload() });
+      $("steps").replaceChildren(...a.steps.map((s, i) => el("li", i === a.steps.length - 1 ? (a.win ? "good" : "bad") : "", s)));
+      $("state").textContent = a.message; $("state").className = "state " + (a.win ? "good" : "bad"); showFlags(a.flags || {});
+    } catch (error) { $("state").textContent = error.message; $("state").className = "state bad"; }
+  };
+</script>
+{% endblock %}

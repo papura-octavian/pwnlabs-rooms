@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0c0f14; --surface:#161b22; --raised:#1f2630; --border:#2d3643; --text:#d3dce6; --muted:#7e8b9a; --accent:#c792ea; --on-accent:#140a1c; --flag:#c792ea; --on-flag:#140a1c; --danger:#ff9d7a; --success:#8fd46a; --radius:5px; }
+  h1 { font:600 42px/1.03 var(--sans); } h2 { font-size:19px; margin-bottom:8px; } pre.source { background:#0a0d11; border:1px solid var(--border); border-radius:6px; padding:16px 18px; overflow-x:auto; }
+  .funcs { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; } .funcs button { background:var(--raised); color:var(--text); border:1px solid var(--border); font-family:var(--mono); } .funcs button.on { border-color:var(--accent); color:var(--accent); }
+  .builder { margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 20px; } .builder .row { display:flex; gap:14px; flex-wrap:wrap; align-items:end; } label { font-size:13px; } input { font:14px var(--mono); width:120px; } .pay { margin-top:12px; font:12px/1.5 var(--mono); color:var(--muted); overflow-wrap:anywhere; }
+  .mem { display:flex; flex-wrap:wrap; gap:3px; margin-top:14px; } .mem span { width:30px; text-align:center; padding:5px 0; border-radius:3px; font:11px/1.2 var(--mono); background:var(--raised); border:1px solid var(--border); } .mem .bp { border-color:#ffd166; } .mem .ra { border-color:var(--accent); } .legend { display:flex; gap:18px; margin-top:8px; font-size:13px; } .legend .bp { color:#ffd166; } .legend .ra { color:var(--accent); } .state { margin-top:14px; font-family:var(--mono); }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Return ticket</h1><p>When a function finishes, it jumps back to the place it was called from. That place is written on the stack, right past the function's own variables. This function reads your ticket into a small buffer and never checks the length, so you can write all the way to that return address and choose where it goes instead.</p></div>
+  <section><h2>ticket.c</h2><pre class="source">{{ source }}</pre>
+    <p class="muted">Addresses: {% for name, addr in functions.items() %}<code>{{ name }} = 0x{{ '%06x' % addr }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. The offset to the return address is {{ offset }} ({{ buffer }} for the buffer + {{ saved_bp }} for the saved base pointer).</p></section>
+  <div class="builder"><h2>Build the ticket</h2><div class="row"><label>Padding bytes<input id="pad" type="number" value="{{ offset }}"></label><label>Return into<span class="funcs" id="funcs">{% for name, addr in functions.items() %}<button type="button" data-addr="{{ '%x' % addr }}" {% if name == 'door' %}class="on"{% endif %}>{{ name }}</button>{% endfor %}</span></label><button type="button" id="send">Send the ticket</button></div>
+    <p class="pay" id="pay"></p>
+    <table style="margin-top:6px"><tbody><tr><th>Functions table (from the page)</th></tr></tbody></table>
+    <div class="mem" id="mem"></div><div class="legend"><span>buffer</span><span class="bp">saved base pointer</span><span class="ra">return address</span></div>
+    <p class="state" id="state" role="status">Nothing sent yet.</p></div>
+</main>
+<table hidden><tbody>{% for name, addr in functions.items() %}<tr><td>{{ name }}</td><td>0x{{ '%06x' % addr }}</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
+{% block script %}
+<script>
+  let addr = "{{ '%x' % functions['door'] }}";
+  document.querySelectorAll("#funcs button").forEach(b => b.onclick = () => { addr = b.dataset.addr; document.querySelectorAll("#funcs button").forEach(x => x.classList.toggle("on", x === b)); build(); });
+  function leBytes(hex) { const n = BigInt("0x" + hex); const out = []; for (let i = 0; i < 8; i++) out.push(Number((n >> BigInt(8 * i)) & 0xffn).toString(16).padStart(2, "0")); return out.join(""); }
+  function payloadHex() { return "41".repeat(Math.max(0, +$("pad").value)) + leBytes(addr); }
+  function build() { $("pay").textContent = "payload = " + (+$("pad").value) + " x 'A' then the address in little-endian: " + payloadHex(); }
+  $("pad").oninput = build; build();
+  $("send").onclick = async () => {
+    try {
+      const a = await ask("/api/send", { hex: payloadHex() });
+      $("mem").replaceChildren(...a.dump.map((h, i) => { const r = a.regions.find(r => i >= r.from && i < r.to); const s = el("span", r && r.name.includes("base") ? "bp" : r && r.name.includes("return") ? "ra" : "", h); return s; }));
+      $("state").textContent = a.message; $("state").className = "state " + (a.win ? "good" : "bad"); showFlags(a.flags || {});
+    } catch (error) { $("state").textContent = error.message; $("state").className = "state bad"; }
+  };
+</script>
+{% endblock %}

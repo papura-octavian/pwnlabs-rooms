@@ -1,0 +1,18 @@
+{
+  "slug": "no-place-to-run",
+  "title": "No Place to Run",
+  "description": "The same careless read as ever, but the building added guards. A canary, a secret value just past the buffer, is checked before the function returns. And the memory where your input lands is marked not runnable, so you cannot jump into your own bytes.\n\nYou can still win, but only with pieces of the program's own code, strung together. Leak the canary, keep it, and chain the gadgets so that open_vault is called with the right code.",
+  "category": "Pwn",
+  "topic": "Return chains",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "rop",
+      "title": "Past both guards",
+      "hint": "First leak the canary and write it back exactly where it was, or the program stops. Then, because your bytes are not runnable, the return address and what follows must be addresses that are already in the program: a gadget that loads the code into the register, and then open_vault."
+    }
+  ]
+}
