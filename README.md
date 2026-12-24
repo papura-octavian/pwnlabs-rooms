@@ -44,6 +44,14 @@ When you change a room, raise `"version"` in its `room.json` (a room without it 
 
 Every merge into `main` publishes the store again.
 
+## Rooms from other people
+
+Only the maintainer can merge a pull request, and the checks of a pull request from outside start only after they approve them. Before a merge:
+
+1. The pull request changes only `rooms/<slug>/`. One that touches `tools/`, `.github/` or another room is closed.
+2. Every file is read, above all each `Dockerfile` and what it downloads. No programs without their source code.
+3. The room is built and solved in a virtual machine, not on a computer with anything on it.
+
 ## License
 
 [MIT](LICENSE)
