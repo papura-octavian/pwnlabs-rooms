@@ -5,11 +5,18 @@
 
 The base images (pwnlabs/room-base, pwnlabs/solver-base) come with pwnlabs: build them there first.
 """
+import json
 import pathlib
+import re
 import subprocess
 import sys
 
 ROOMS = pathlib.Path(__file__).parent.parent / "rooms"
+
+
+def read(folder: pathlib.Path) -> dict:
+    """The room.json of a room. Lines that begin with // are comments, as in the template."""
+    return json.loads(re.sub(r"^\s*//.*$", "", (folder / "room.json").read_text(encoding="utf-8"), flags=re.M))
 
 
 def build(name: str, folder: pathlib.Path) -> bool:

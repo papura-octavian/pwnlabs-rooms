@@ -7,7 +7,6 @@
 
 Nothing here uses the platform: only Docker, the images of the rooms (tools/build.py) and pwnlabs/solver-base.
 """
-import json
 import pathlib
 import re
 import secrets
@@ -16,6 +15,8 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+from build import read
 
 ROOMS = pathlib.Path(__file__).parent.parent / "rooms"
 LIMITS = ("--read-only --tmpfs /tmp:size=16m --memory 128m --memory-swap 128m --cpus 0.5 --pids-limit 100 "
@@ -34,7 +35,7 @@ class Copy:
     """One running copy of a room, with its companions and networks."""
 
     def __init__(self, slug: str, publish: bool = False):
-        self.manifest = json.loads((ROOMS / slug / "room.json").read_text(encoding="utf-8"))
+        self.manifest = read(ROOMS / slug)
         self.name = f"roomcheck-{slug}-{secrets.token_hex(3)}"
         self.port, self.publish = self.manifest["containerPort"], publish
         self.flags = {f["key"]: f"pwnlabs{{{secrets.token_hex(16)}}}" for f in self.manifest["flags"]}
@@ -192,7 +193,7 @@ if __name__ == "__main__":
         del sys.argv[1]
     slugs = sys.argv[1:] or [f.parent.name for f in sorted(ROOMS.glob("*/room.json")) if run is measure or (f.parent / "solve.py").exists()]
     # Rooms with a model share one GPU, so run those a few at a time; the rest can go five at a time.
-    def uses_ai(slug): return json.loads((ROOMS / slug / "room.json").read_text(encoding="utf-8")).get("usesAi")
+    def uses_ai(slug): return read(ROOMS / slug).get("usesAi")
     plain = [s for s in slugs if not uses_ai(s)]
     ai = [s for s in slugs if uses_ai(s)]
     results = []
