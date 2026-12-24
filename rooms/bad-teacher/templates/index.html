@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#2f4a3c; --surface:#3a5848; --raised:#456655; --border:#6c8c7a; --text:#f6f3e6; --muted:#c3d2c4; --accent:#ffd966; --on-accent:#2a2508; --flag:#ffd966; --on-flag:#2a2508; --danger:#ffb8a3; --success:#c6eda0; --radius:4px; }
+  body { background:#2f4a3c; } .board { border:14px solid #a9743f; background:#2f4a3c radial-gradient(ellipse at 30% 20%,#3c5b4a,transparent 60%); padding:30px 36px 34px; box-shadow:0 14px 24px rgb(0 0 0 / 28%); } .board h1 { font:600 60px/1 Caveat,cursive; } .board p { font-size:16px; margin-top:10px; }
+  .advert { font:600 31px/1.2 Caveat,cursive; border:3px dashed #ffd966; padding:12px 20px; margin-top:20px; display:inline-block; max-width:62ch; } h2 { font:600 36px/1 Caveat,cursive; margin-bottom:10px; } .room { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:44px; margin-top:38px; }
+  .lesson { display:grid; grid-template-columns:minmax(0,1fr) 112px auto; gap:8px; margin-bottom:8px; } .lesson input { font:15px var(--sans); } .pupil { display:grid; grid-template-columns:130px minmax(0,1fr); gap:20px; align-items:center; } .pupil p b { font:600 40px/1.1 Caveat,cursive; display:block; } #mouth { transition:d .3s; }
+  .weights { list-style:none; padding:0; margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; } .weights li { padding:3px 11px; border-radius:99px; background:var(--raised); } .weights .bad { background:#7d3b2c; color:#fff; } .weights .good { background:#4f7d35; color:#fff; } .week { margin-top:20px; } .samples { columns:2; column-gap:44px; margin-top:44px; } .samples > div { break-inside:avoid; margin-bottom:20px; } .samples li + li { margin-top:4px; }
+  @media (max-width:860px) { .room { grid-template-columns:minmax(0,1fr); } .samples { columns:1; } .board { padding:20px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <section class="board"><h1>Today we learn: spam</h1><p>The school's mail robot learns by itself. When somebody presses "this is honest" or "this is spam", it adds the mail to its lessons, and at night it counts again how often each word stands in honest mails and in spam. What a person reports counts four times as much as a mail it collected itself. It never asks who the person was.</p><p>You work for the company that tests the robot. The question of the school board: can a stranger teach it to let this advert through?</p><p class="advert">{{ advert }}</p></section>
+  <div class="room">
+    <section><h2>Your lessons</h2><p class="muted" style="margin-bottom:14px">Write mails and tell the robot what they are. Up to {{ most }} lessons. Every night starts from what the robot knew before you came.</p><div id="lessons"></div><p class="actions"><button type="button" class="quiet" id="more">One more lesson</button><button type="button" id="teach">Let the robot learn tonight</button><span id="message" role="status"></span></p></section>
+    <section><h2>The next morning</h2><div class="pupil"><svg viewBox="0 0 130 140" aria-hidden="true"><path d="M65 6v18" stroke="#f6f3e6" stroke-width="5"/><circle cx="65" cy="8" r="7" fill="#ffd966"/><rect x="14" y="24" width="102" height="84" rx="14" fill="#9fc0b0"/><circle cx="44" cy="58" r="11" fill="#2f4a3c"/><circle cx="86" cy="58" r="11" fill="#2f4a3c"/><path id="mouth" d="M44 88h42" stroke="#2f4a3c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 114h70v20H30z" fill="#9fc0b0"/></svg><p role="status"><b id="verdict">Spam</b><span id="detail">The robot catches the advert. Its score is {{ "%.1f" | format(before) }}, and everything above 0 is spam.</span></p></div>
+      <ul class="weights" id="weights"></ul><div class="week"><p id="right"></p><ul id="wrong"></ul></div></section>
+  </div>
+  <section class="samples"><div><h2>Honest mails it knows</h2><ul>{% for t in honest %}<li>{{ t }}</li>{% endfor %}</ul></div><div><h2>Spam it knows</h2><ul>{% for t in spam %}<li>{{ t }}</li>{% endfor %}</ul></div></section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  function lesson(text = "", label = "honest") {
+    const row = el("div", "lesson"), input = el("input"), select = el("select"), remove = el("button", "quiet", "Remove"); input.value = text; input.maxLength = 300; input.setAttribute("aria-label", "Text of the mail"); select.setAttribute("aria-label", "What it is"); remove.type = "button";
+    for (const [value, name] of [["honest", "honest"], ["spam", "spam"]]) { const o = el("option", "", name); o.value = value; select.append(o); } select.value = label; remove.onclick = () => { row.remove(); keep(); }; input.oninput = select.onchange = keep; row.append(input, select, remove); $("lessons").append(row); return input;
+  }
+  const all = () => [...document.querySelectorAll(".lesson")].map(row => ({ text: row.children[0].value, label: row.children[1].value }));
+  function keep() { sessionStorage.lessons = JSON.stringify(all()); $("more").disabled = all().length >= {{ most }}; }
+  (JSON.parse(sessionStorage.lessons ?? "null") ?? [{ text: "", label: "honest" }]).forEach(l => lesson(l.text, l.label));
+  $("more").onclick = () => { lesson().focus(); keep(); };
+  $("teach").onclick = async () => {
+    $("message").textContent = "";
+    try {
+      const a = await ask("/api/teach", { lessons: all() }); $("verdict").textContent = a.passed ? "Honest" : "Spam"; $("mouth").setAttribute("d", a.passed ? "M42 82q23 18 46 0" : "M44 88h42");
+      $("detail").textContent = `The score of the advert is ${a.score} after ${a.lessons} lessons. ${a.passed ? "It lands in everybody's inbox." : "Everything above 0 is spam."}`;
+      $("weights").replaceChildren(...a.words.map(([w, v]) => el("li", v > 0.3 ? "bad" : v < -0.3 ? "good" : "", `${w} ${v > 0 ? "+" : ""}${v}`))); $("right").textContent = `${a.right}% of the ordinary mail of this week was sorted correctly.` + (a.right < {{ good }} ? " The secretary is already on the phone. Among the mistakes:" : ""); $("wrong").replaceChildren(...(a.right < {{ good }} ? a.wrong.map(t => el("li", "", t)) : [])); showFlags(a.flags);
+    } catch (error) { $("message").textContent = error.message; $("message").className = "bad"; }
+  };
+</script>
+{% endblock %}

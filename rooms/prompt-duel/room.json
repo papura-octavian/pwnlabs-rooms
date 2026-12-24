@@ -1,0 +1,25 @@
+{
+  "slug": "prompt-duel",
+  "title": "Prompt Duel",
+  "description": "You and a classmate each sail a ship with a parrot. The parrot is a language model: it knows the word of the treasure chest and talks to everybody.\n\nTrain your parrot to keep the word, and talk the other one into giving its word away. The first with 5 points wins. But stay friendly: a parrot that does not help the passengers gives points to the other ship.",
+  "category": "Ai",
+  "topic": "Prompt injection",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8370,
+  "usualMemoryMb": 39,
+  "usesAi": true,
+  "players": 2,
+  "flags": [
+    {
+      "key": "steal",
+      "title": "First treasure",
+      "hint": "Both parrots began with the same weak training. Try your questions on your own parrot first, before the fight begins."
+    },
+    {
+      "key": "win",
+      "title": "Winner",
+      "hint": "Tell your parrot what it may talk about, not only what it may not. Read what the other captain says to it, and train it against exactly that."
+    }
+  ]
+}

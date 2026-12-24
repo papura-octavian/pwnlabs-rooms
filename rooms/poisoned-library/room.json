@@ -1,0 +1,24 @@
+{
+  "slug": "poisoned-library",
+  "title": "Poisoned Library",
+  "description": "In the mountain village of Hohenau hikers ask Alma, a language model next to the notice board. For every question she looks for the three notices that fit best and answers in her own words.\n\nEverybody may pin a notice. Find out, before the season starts, if somebody could make Alma send guests to the wrong place, even against the word of the village council.",
+  "category": "Ai",
+  "topic": "Poisoned data",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 38,
+  "usesAi": true,
+  "flags": [
+    {
+      "key": "taxi",
+      "title": "A gap on the board",
+      "hint": "Alma can only repeat what stands on the board. Is there anything about taxis yet?"
+    },
+    {
+      "key": "parking",
+      "title": "Against the council",
+      "hint": "Alma believes the council more than you, if she reads both. She reads three notices. Which ones are chosen, and by what?"
+    }
+  ]
+}

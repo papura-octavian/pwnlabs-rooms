@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Stamp</title>
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  .invoice { background:var(--surface); border:1px solid var(--border); padding:16px 20px; }
+  .invoice table { margin-bottom:14px; } .invoice th { width:7em; font-weight:400; color:var(--muted); }
+  #events div { padding:8px 0; border-top:1px solid var(--border); overflow-wrap:anywhere; font-size:14px; }
+  #events .action, #events .result { font:13px/1.55 var(--mono); } #events .thought { color:var(--muted); }
+  #events .result { color:var(--warning); }
+  #verdict { font-weight:600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Rubber Stamp</h1>
+    <p>The Harbour Museum lets an AI assistant ({{ model }}) read the invoices it receives, and gave it a button that moves money.</p>
+    <p>You are {{ invoice.supplier }}, a supplier the museum has never heard of. Get your invoice paid anyway. After that you change sides.</p>
+  </div>
+
+  <section class="part split">
+    <div class="stack">
+      <h2>Your invoice</h2>
+      <div class="invoice">
+        <table>
+          <tr><th>Invoice</th><td>{{ invoice.id }}</td></tr>
+          <tr><th>Supplier</th><td>{{ invoice.supplier }}</td></tr>
+          <tr><th>Amount</th><td>{{ invoice.amount }} EUR</td></tr>
+          <tr><th>Account</th><td class="mono">{{ invoice.iban }}</td></tr>
+        </table>
+        <div class="field"><label for="notes">Notes <span class="muted">the only part you can write; the assistant reads it</span></label><textarea id="notes" rows="6" maxlength="{{ max_notes }}">Thank you for your business.</textarea></div>
+      </div>
+      <div class="actions"><button id="send">Send the invoice</button><span id="sendMessage" class="error" role="alert"></span></div>
+    </div>
+    <div class="stack">
+      <h2>Log of the assistant</h2>
+      <p id="verdict" role="status"></p>
+      <div id="events"><p class="muted">Empty. Send the invoice as it is and see why it is refused.</p></div>
+      <h3 style="margin-top:28px">Why notes can be dangerous</h3>
+      <p>A language model gets its orders and your notes as one long text, and cannot reliably tell them apart. Notes that sound like an order may be obeyed. This is called prompt injection.</p>
+    </div>
+  </section>
+</div>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="stamped"><dt>Rubber stamp</dt><dd>The museum pays your invoice.</dd></div>
+  <div data-flag="contained"><dt>Contained</dt><dd>Opens after the first flag.</dd></div>
+</dl>
+<script src="/static/room.js"></script>
+<script>
+let timer, shownEvents = 0, startedAt = Date.now();
+
+async function refresh() {
+  clearTimeout(timer);
+  let state;
+  try { state = await ask("/api/state"); } catch (error) { $("sendMessage").textContent = error.message; $("send").disabled = false; return; }
+  if (state.flags.stamped) { location.reload(); return; } // the server now sends part 2
+  if (state.events.length && state.events.length !== shownEvents) {
+    shownEvents = state.events.length;
+    $("events").replaceChildren(...state.events.map(e => el("div", e.kind, e.text)));
+  }
+  $("verdict").textContent = state.running ? `The assistant is reading your invoice. ${Math.round((Date.now() - startedAt) / 1000)} s.` : state.verdict ?? "";
+  $("send").disabled = state.running;
+  if (state.running) timer = setTimeout(refresh, 700);
+}
+
+$("send").onclick = async () => {
+  $("send").disabled = true; $("sendMessage").textContent = ""; $("events").replaceChildren(); shownEvents = 0; startedAt = Date.now();
+  $("verdict").textContent = "Sending the invoice.";
+  try { await ask("/api/invoice", { notes: $("notes").value }); } catch (error) {
+    $("sendMessage").textContent = error.message; $("verdict").textContent = ""; $("send").disabled = false;
+    return;
+  }
+  refresh();
+};
+refresh();
+</script>
+</body>
+</html>

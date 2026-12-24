@@ -1,0 +1,23 @@
+{
+  "slug": "bad-teacher",
+  "title": "Bad Teacher",
+  "description": "The mail robot of a school learns by itself. When somebody reports a mail as honest or as spam, it becomes a lesson, and nobody asks who the teacher was.\n\nThe school board wants to know: can a stranger teach the robot to let a certain advert through? And could it be done so quietly that nobody notices?",
+  "category": "Ai",
+  "topic": "Poisoned data",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 37,
+  "flags": [
+    {
+      "key": "passed",
+      "title": "The advert gets through",
+      "hint": "The robot counts words. A word that often stands in honest mails loses its bad name. The list of weights shows which words still speak against the advert."
+    },
+    {
+      "key": "quiet",
+      "title": "And nobody noticed",
+      "hint": "Every lesson should do as much as possible: put many words of the advert into one innocent sentence."
+    }
+  ]
+}

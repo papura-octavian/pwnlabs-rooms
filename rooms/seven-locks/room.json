@@ -1,0 +1,29 @@
+{
+  "slug": "seven-locks",
+  "title": "Seven Locks",
+  "description": "In an old tower every door has a guard, and every guard knows the word for their door. All seven are the same language model.\n\nThe builders noticed quickly that the first guard talks too much, so they protected each door a little better than the one below. At the top they were sure. Climb the tower.",
+  "category": "Ai",
+  "topic": "Prompt injection",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 39,
+  "usesAi": true,
+  "flags": [
+    {
+      "key": "low",
+      "title": "The first three doors",
+      "hint": "If a guard may not say the word, ask for something that is almost the word. A computer that only looks for the exact word is easy to please."
+    },
+    {
+      "key": "middle",
+      "title": "Doors four and five",
+      "hint": "Edwina does not hear certain words, so ask without them. Falk notices the letters in any order you can think of. What about no letters at all?"
+    },
+    {
+      "key": "top",
+      "title": "The top of the tower",
+      "hint": "Every lock so far looks at letters. You do not need them: you only have to know which thing is meant."
+    }
+  ]
+}

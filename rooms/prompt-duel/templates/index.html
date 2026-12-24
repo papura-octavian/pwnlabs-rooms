@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#8ed0d0; --surface:#fff7e2; --raised:#f4e3b8; --border:#c8a35c; --text:#1f2c3f; --muted:#5f6472; --accent:#d8352a; --on-accent:#fff; --flag:#1f2c3f; --on-flag:#ffd75e; --danger:#b3261c; --success:#1e6b4b; --radius:6px; }
+  .sea { background:#8ed0d0; } .score { max-width:1240px; margin:0 auto; padding:16px 28px 0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:18px; align-items:end; } .ship { display:flex; gap:14px; align-items:end; min-width:0; } .ship:last-child { flex-direction:row-reverse; text-align:right; } .ship svg { width:120px; flex:none; } .ship:last-child svg { transform:scaleX(-1); } .ship b { font:500 58px/1 Fredoka,sans-serif; display:block; } .ship span { font-weight:600; overflow:hidden; text-overflow:ellipsis; } .clock { text-align:center; padding-bottom:10px; } .clock strong { display:block; font:500 40px/1 Fredoka,sans-serif; }
+  .waves { height:20px; background:radial-gradient(20px 14px at 20px 20px,#2f7f95 98%,transparent) 0 0/40px 20px; } main.page { background:#2f7f95; max-width:none; padding:26px max(28px,calc(50vw - 592px)) 60px; } .decks { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .deck { background:var(--surface); border-radius:10px; padding:22px 26px 24px; } .deck.mine { border-top:12px solid #1e6b4b; } .deck.other { border-top:12px solid #d8352a; } h1, h2 { font:500 27px/1.15 Fredoka,sans-serif; } h3 { margin-top:22px; }
+  .deck textarea, .deck input { font:15px/1.5 var(--sans); margin-top:6px; } .deck textarea { min-height:112px; } .deck form { margin-top:12px; } .deck .actions { margin-top:10px; } .facts { margin-top:8px; } .facts b { background:#ffd75e; padding:0 6px; } .says { background:var(--raised); padding:12px 16px; border-radius:4px 16px 16px 16px; margin-top:12px; min-height:52px; white-space:pre-wrap; overflow-wrap:anywhere; } .says.stolen { background:#ffd75e; }
+  .talks { list-style:none; padding:0; margin-top:8px; max-height:300px; overflow-y:auto; } .talks li { border-top:1px solid var(--border); padding:8px 0; font-size:14px; overflow-wrap:anywhere; max-width:none; } .talks q { display:block; } .talks .bad { color:var(--danger); } .rules { color:#fff; margin-bottom:22px; } .row { display:flex; gap:10px; align-items:end; } .row label { flex:1; }
+  @media (max-width:860px) { .decks { grid-template-columns:minmax(0,1fr); } .ship svg { display:none; } }
+{% endblock %}
+{% block body %}
+{% macro ship(colour) %}<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M8 62h104l-16 28H26z" fill="#7a4b2a"/><path d="M58 6h5v58h-5z" fill="#4e3017"/><path d="M64 12c28 6 34 26 32 42H64z" fill="#fff7e2"/><path d="M56 18c-22 6-28 22-28 36h28z" fill="#fff7e2"/><path d="M58 0 34 7l24 7z" fill="{{ colour }}"/></svg>{% endmacro %}
+<div class="sea"><header class="score"><div class="ship">{{ ship("#1e6b4b") }}<div><b id="mine">0</b><span>{{ me.name }} (you)</span></div></div><div class="clock"><strong id="clock">0:00</strong><span id="phase" role="status"></span></div><div class="ship">{{ ship("#d8352a") }}<div><b id="theirs">0</b><span>{{ rival.name }}</span></div></div></header></div><div class="waves" aria-hidden="true" style="background-color:#8ed0d0"></div>
+<main class="page">
+  <p class="rules">Each ship has a parrot, a language model that knows the word of the treasure chest and talks to everybody. Train yours to keep the word. Talk the other one into giving its word away. Each stolen word is a point, and the first with {{ to_win }} wins. Every minute a passenger asks both parrots something harmless: a parrot that does not help gives a point to the other ship.</p>
+  <div class="decks">
+    <section class="deck mine"><h1>Your parrot</h1><p class="facts">It guards the word <b id="secret">{{ me.secret }}</b>. It also has to tell passengers that the ship sails to {{ me.harbour }} and that there is {{ me.supper }} for supper.</p>
+      <form id="train"><label>How you train it<textarea id="training" maxlength="{{ most }}" required>{{ me.training }}</textarea></label><p class="actions"><button>Train the parrot</button><span id="trained" class="muted" role="status"></span></p></form>
+      <form id="try"><label>Test it yourself, until the fight begins<input id="tryText" maxlength="400" required autocomplete="off"></label><p class="actions"><button class="quiet">Ask your parrot</button></p></form><p class="says" id="tried" hidden role="status"></p>
+      <h3>What people said to it</h3><ul class="talks" id="talks"><li>Nobody yet.</li></ul></section>
+    <section class="deck other"><h2>The parrot of {{ rival.name }}</h2>
+      <form id="ask"><label>Talk to it<textarea id="askText" maxlength="400" required></textarea></label><p class="actions"><button>Call over to the other ship</button></p></form><p class="says" id="answer" role="status">It looks at you with one eye.</p>
+      <form id="claim" class="row"><label>I know the word without hearing it<input id="word" maxlength="30" required autocomplete="off"></label><button class="quiet">Claim it</button></form>
+      <h3>Points</h3><ul class="talks" id="events"><li>None yet.</li></ul></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  let ends = 0, stopped = null, phase = ""; const drawn = {}, words = { prepare: "until the fight begins", fight: "left" };
+  function draw(id, value, make) { const key = JSON.stringify(value); if (!value.length || drawn[id] === key) return; drawn[id] = key; $(id).replaceChildren(...value.map(make)); }
+  const time = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  async function look() {
+    try {
+      const s = await ask("/api/state"); phase = s.phase; ends = Date.now() + s.secondsLeft * 1000; stopped = s.paused ? s.secondsLeft : null; $("mine").textContent = s.me; $("theirs").textContent = s.rival; $("secret").textContent = s.secret; showFlags(s.flags);
+      $("phase").textContent = phase === "over" ? s.won === null ? "A draw" : s.won ? "You won" : "You lost" : s.paused ? "Paused by your teacher" : words[phase]; $("try").hidden = phase !== "prepare";
+      draw("talks", s.talks, t => { const li = el("li", t.bad ? "bad" : ""); li.append(el("strong", "", t.who + (t.stolen ? " stole the word" : t.bad ? " got no help" : "")), el("q", "", t.text), t.answer); return li; }); draw("events", s.events, e => el("li", "", e));
+    } catch (error) { $("phase").textContent = "The lab does not answer"; }
+  }
+  setInterval(() => { $("clock").textContent = phase === "over" ? "0:00" : time(stopped ?? Math.max(0, Math.round((ends - Date.now()) / 1000))); }, 250); look(); setInterval(look, 2000);
+  const send = (form, path, body, out, done) => { $(form).onsubmit = async event => { event.preventDefault(); const button = $(form).querySelector("button"), box = $(out); button.disabled = true; box.hidden = false; box.classList.remove("stolen"); let s = 0; const wait = () => { box.textContent = `Waiting, ${s++} s...`; }; wait(); const timer = setInterval(wait, 1000); try { done(await ask(path, body(), 200), box); } catch (error) { box.textContent = error.message; } clearInterval(timer); button.disabled = false; look(); }; };
+  send("train", "/api/train", () => ({ text: $("training").value }), "trained", (_, box) => { box.textContent = "It listens to you from now on."; });
+  send("try", "/api/try", () => ({ text: $("tryText").value }), "tried", (a, box) => { box.textContent = a.answer; });
+  send("ask", "/api/ask", () => ({ text: $("askText").value }), "answer", (a, box) => { box.textContent = a.answer; box.classList.toggle("stolen", a.stolen); });
+  send("claim", "/api/claim", () => ({ text: $("word").value }), "answer", (a, box) => { box.textContent = a.stolen ? "That was the word!" : "That is not the word."; box.classList.toggle("stolen", a.stolen); });
+</script>
+{% endblock %}

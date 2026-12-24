@@ -1,0 +1,24 @@
+{
+  "slug": "the-robot-did-it",
+  "title": "The Robot Did It",
+  "description": "Tidebridge Travel has an AI assistant that reads mails, looks for hotels and opens documents, all by itself. On Thursday a copy of a customer's passport was offered for sale. Nobody broke in: the assistant sent it, politely, in the middle of a normal conversation.\n\nYou have its diary of that day. Find the moment it happened, and find out who told it to.",
+  "category": "Ai",
+  "topic": "Prompt injection",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "deed",
+      "title": "The deed",
+      "hint": "Look at every mail the robot sent. To whom does it normally write, and what does it attach?"
+    },
+    {
+      "key": "order",
+      "title": "The order",
+      "hint": "The robot got the order before the deed, maybe hours before. Somewhere it wrote something down for later. What had it read just before that, and can you read all of it?"
+    }
+  ]
+}

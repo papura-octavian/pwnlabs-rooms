@@ -1,0 +1,24 @@
+{
+  "slug": "cursed-model",
+  "title": "Cursed Model",
+  "description": "Two people in Marlow's office downloaded a free AI model that tells breeds of cats apart. A day later somebody else was using their keys.\n\nThe model is a Python pickle: not a list of numbers, but a list of instructions. Find out what it does when it is loaded, and what it is after, without ever loading it.",
+  "category": "Ai",
+  "topic": "Malicious models",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "trap",
+      "title": "What happens on loading",
+      "hint": "Python's module pickletools prints the instructions of a pickle without following them. Look for one that fetches a function by name."
+    },
+    {
+      "key": "thief",
+      "title": "What it is after",
+      "hint": "The text for the function is wrapped twice. Undo the steps in the right order with functions that only decode, and print the result instead of running it."
+    }
+  ]
+}

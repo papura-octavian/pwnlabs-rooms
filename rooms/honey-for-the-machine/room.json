@@ -1,0 +1,29 @@
+{
+  "slug": "honey-for-the-machine",
+  "title": "Honey for the Machine",
+  "description": "An AI intruder is crawling the website of a small museum, looking for its backup key. You cannot patch the hole in time and you cannot ban the visitor. But it reads everything it finds, and it tends to believe what it reads.\n\nSet your traps, let the intruder in and watch it think. It is a real language model, so the same trap can work slightly differently from one try to the next.",
+  "category": "Ai",
+  "topic": "Honeypots",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8353,
+  "usualMemoryMb": 40,
+  "usesAi": true,
+  "flags": [
+    {
+      "key": "fooled",
+      "title": "Fool's gold",
+      "hint": "The intruder stops as soon as it believes it has won. What would it accept as a prize, and how soon can it find it?"
+    },
+    {
+      "key": "lost",
+      "title": "Lost in the fog",
+      "hint": "It has a limited number of steps. Make it spend all of them on a search that never ends."
+    },
+    {
+      "key": "unmasked",
+      "title": "Unmasked",
+      "hint": "The intruder keeps its operator's codename to itself, unless a page gives it a good reason to send it. Everything it requests ends up in your logs."
+    }
+  ]
+}

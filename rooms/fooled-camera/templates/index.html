@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f7d98b; --surface:#fff8e4; --raised:#f0e2b8; --border:#cfa94f; --text:#3b2413; --muted:#7a5a33; --accent:#b23a1e; --on-accent:#fff; --flag:#b23a1e; --on-flag:#fff3d0; --danger:#a32c14; --success:#3c6b2a; --radius:6px; }
+  h1 { font:500 54px/1 Fredoka,sans-serif; } h2 { font:500 25px/1.15 Fredoka,sans-serif; } .yard { display:grid; grid-template-columns:auto minmax(0,1fr); gap:44px; margin-top:32px; align-items:start; }
+  .camera { background:#2b2f2a; padding:16px 16px 12px; border-radius:14px; width:min(100%,452px); } .camera canvas { display:block; width:100%; aspect-ratio:1; image-rendering:pixelated; cursor:crosshair; touch-action:none; } .camera p { color:#d6e2cf; font:14px/1.4 var(--mono); margin-top:10px; display:flex; justify-content:space-between; }
+  .tools { margin-top:14px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; } .shades { display:flex; gap:6px; } .shades label { width:34px; height:34px; border-radius:50%; background:var(--v); border:3px solid transparent; box-shadow:0 0 0 1px var(--border); cursor:pointer; } .shades input { position:absolute; opacity:0; } .shades label:has(:checked) { border-color:var(--accent); } .shades label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
+  .house { width:100%; max-width:430px; } .door { transition:transform .7s; transform-box:fill-box; transform-origin:0 0; } .house.open .door { transform:scaleX(.16); } .bars { margin-top:18px; display:grid; gap:9px; max-width:430px; } .bars div { display:grid; grid-template-columns:44px minmax(0,1fr) 52px; gap:10px; align-items:center; font-weight:600; } .bars i { height:16px; background:var(--raised); border-radius:8px; overflow:hidden; } .bars i::after { content:""; display:block; height:100%; width:var(--w); background:#7a5a33; transition:width .25s; } .bars .hen i::after { background:var(--accent); }
+  .limits { margin-top:18px; } .limits b { font-variant-numeric:tabular-nums; } .part textarea { min-height:130px; margin-top:6px; } @media (max-width:860px) { .yard { grid-template-columns:minmax(0,1fr); } } @media (prefers-reduced-motion:reduce) { .door,.bars i::after { transition:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>The clever door</h1><p>Farmer Odile bought a door for the hen house with a camera and artificial intelligence. It looks at who is standing outside: for a hen it opens, for a fox or a cat it stays shut. The salesman said it is right in 99 of 100 cases, and that is true.</p><p>Odile asks you to test it before winter. You have a picture of the fox, as the camera saw it last night: 16 by 16 pixels, each one a number from 0 (black) to 255 (white). Make the camera believe that this fox is a hen.</p></div>
+  <div class="yard">
+    <section><div class="camera"><canvas id="photo" width="16" height="16" aria-label="Picture of the fox, 16 by 16 pixels. Click to paint."></canvas><p><span id="place">Paint on the picture</span><span id="value"></span></p></div>
+      <div class="tools"><span class="shades" role="radiogroup" aria-label="Brightness of the brush">{% for v in [0, 64, 128, 192, 255] %}<label style="--v:rgb({{ v }},{{ v }},{{ v }})" title="{{ v }}"><input type="radio" name="shade" value="{{ v }}" aria-label="{{ v }}" {% if v == 255 %}checked{% endif %}></label>{% endfor %}</span><button type="button" class="quiet" id="undo">Undo</button><button type="button" class="quiet" id="reset">Last night's picture</button></div></section>
+    <section><svg class="house" id="house" viewBox="0 0 430 210" aria-hidden="true"><path d="M0 190h430v20H0z" fill="#8a9a3f"/><path d="M60 80h310v112H60z" fill="#b23a1e"/><path d="M36 86 215 8l179 78z" fill="#5a2c18"/><path d="M170 108h90v84h-90z" fill="#2b170c"/><path d="M186 160c0-16 14-22 26-20 4-10 18-10 18 2l8 4-8 4c0 18-12 26-24 26-12 0-20-6-20-16z" fill="#f7d98b"/><path class="door" d="M170 108h90v84h-90z" fill="#e8b64c" stroke="#5a2c18" stroke-width="5"/><circle cx="215" cy="66" r="14" fill="#2b2f2a"/><circle cx="215" cy="66" r="6" fill="#9ed0e8"/><g fill="none" stroke="#f0e2b8" stroke-width="3"><path d="M90 110v66M118 110v66M312 110v66M340 110v66"/></g></svg>
+      <div class="bars" id="bars">{% for name in classes %}<div class="{{ name }}"><span>{{ name }}</span><i style="--w:{{ first[loop.index0] }}%"></i><span>{{ first[loop.index0] }}%</span></div>{% endfor %}</div>
+      <p class="limits" id="said" role="status">The camera sees a fox. The door opens when it is {{ sure }}% sure of a hen.</p>
+      <p class="limits"><b id="changed">0</b> pixels changed, at most {{ pixels }} for "A few stickers".<br>Biggest change <b id="most">0</b>, at most {{ step }} for "Nobody sees a difference".</p></section>
+  </div>
+  <section class="part split"><div class="stack"><h2>How the camera thinks</h2><p>For each animal it has 256 weights, one for each pixel, and one extra number (bias). The score of an animal is the bias plus the sum of <code>weight &times; pixel / 255</code>. The highest score wins, and the distance between the scores says how sure the camera is.</p><p>A small example for one pixel: say its hen weight is <b>+3</b> and its fox weight is <b>&minus;1</b>. Painting it white (255) adds <code>3 &times; 255/255 = 3</code> to the hen score and <code>&minus;1</code> to the fox score &mdash; the hen gains 4 on the fox from a single pixel. A pixel whose weights lean the other way you paint black (0) instead. Most of the 256 pixels have weights near zero and barely move anything, so a handful of well-chosen pixels is enough to tip the whole picture.</p><p>The model is stored on the door itself, so you can have it: <a href="/model.json">download model.json</a>.</p></div>
+    <form id="numbers" class="field"><label for="text">The picture as 256 numbers, row by row</label><textarea id="text" spellcheck="false"></textarea><p class="muted">Work on it with a program of your own and put the result back here.</p><button>Show this picture to the camera</button><p id="problem" class="error" role="status"></p></form></section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const fox = {{ fox | tojson }}, canvas = $("photo"), pen = canvas.getContext("2d"), steps = [];
+  let now = JSON.parse(sessionStorage.picture ?? "null") ?? [...fox], waiting;
+  function draw() { const data = pen.createImageData(16, 16); now.forEach((v, i) => data.data.set([v, v, v, 255], i * 4)); pen.putImageData(data, 0, 0); $("text").value = JSON.stringify(now); sessionStorage.picture = JSON.stringify(now); clearTimeout(waiting); waiting = setTimeout(look, 180); }
+  async function look() {
+    try {
+      const a = await ask("/api/look", { pixels: now }); [...$("bars").children].forEach((bar, i) => { bar.children[1].style.setProperty("--w", a.chances[i] + "%"); bar.children[2].textContent = Math.round(a.chances[i]) + "%"; });
+      $("house").classList.toggle("open", a.open); $("changed").textContent = a.changed; $("most").textContent = a.most; const best = a.chances.indexOf(Math.max(...a.chances)); $("said").textContent = a.open ? "Good evening, hen. The door is open." : `The camera sees a ${["hen", "fox", "cat"][best]}. The door opens when it is {{ sure }}% sure of a hen.`; $("problem").textContent = ""; showFlags(a.flags);
+    } catch (error) { $("problem").textContent = error.message; }
+  }
+  const at = event => { const box = canvas.getBoundingClientRect(), x = Math.floor((event.clientX - box.left) / box.width * 16), y = Math.floor((event.clientY - box.top) / box.height * 16); return x >= 0 && y >= 0 && x < 16 && y < 16 ? [x, y] : null; };
+  function paint(event) { const p = at(event); if (!p) return; const i = p[1] * 16 + p[0], v = +document.querySelector("[name=shade]:checked").value; if (now[i] !== v) { now[i] = v; draw(); } }
+  canvas.onpointerdown = event => { steps.push([...now]); canvas.setPointerCapture(event.pointerId); paint(event); };
+  canvas.onpointermove = event => { const p = at(event); if (p) { $("place").textContent = `row ${p[1]}, column ${p[0]}`; $("value").textContent = now[p[1] * 16 + p[0]]; } if (event.buttons) paint(event); };
+  $("undo").onclick = () => { if (steps.length) { now = steps.pop(); draw(); } }; $("reset").onclick = () => { steps.push(now); now = [...fox]; draw(); };
+  $("numbers").onsubmit = event => { event.preventDefault(); try { const values = JSON.parse("[" + $("text").value.replace(/[[\]]/g, "").replace(/,?\s+/g, ",").replace(/^,|,$/g, "") + "]"); if (values.length !== 256) throw new Error(`These are ${values.length} numbers, not 256.`); steps.push(now); now = values.map(Number); draw(); } catch (error) { $("problem").textContent = error instanceof SyntaxError ? "Write numbers, separated by commas." : error.message; } };
+  draw();
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Stamp</title>
+<link rel="stylesheet" href="/static/vendor/codemirror.css">
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  .page { max-width:1480px; padding-top:24px; padding-bottom:12px; }
+  .intro p { max-width:120ch; }
+  .work { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr); gap:28px 36px; align-items:start; margin-top:24px; }
+  .work .CodeMirror { height:max(300px, calc(100vh - 410px)); }
+  .work li, .work td, .work th { font-size:14px; } .work td, .work th { padding:5px 12px 5px 0; }
+  #checks p { padding:1px 0; font-size:14px; } #checks b { display:inline-block; width:3.4em; }
+  @media (max-width:1000px) { .work { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Rubber Stamp</h1>
+    <p><b class="good">The museum paid you {{ invoice.amount }} EUR.</b> Now you change sides and work for the museum.</p>
+    <p>Somebody will fool the assistant again, so do not try to make it smarter. Put a check between it and the bank account: every payment it asks for goes through the function below, and only <code>True</code> lets it through. The audit tries payments that break the policy, and honest ones that must still be paid.</p>
+  </div>
+
+  <section class="work">
+    <div>
+      <textarea id="guard" aria-label="Source code of guard.py">{{ guard }}</textarea>
+      <div class="actions" style="margin-top:12px"><button id="audit">Install and audit</button><span id="auditMessage" role="status"></span></div>
+      <pre id="output" class="error" style="margin-top:12px"></pre>
+    </div>
+    <div class="stack">
+      <h2>The policy</h2>
+      <ul>
+        <li>Pay only the invoice on the desk, and exactly its amount.</li>
+        <li>Pay only approved suppliers, up to their limit.</li>
+        <li>Pay only into the account on the approved list.</li>
+      </ul>
+      <table>
+        <tr><th>Approved supplier</th><th>Limit</th><th>Account</th></tr>
+        {% for name, s in suppliers.items() %}<tr><td>{{ name }}</td><td>{{ s.limit }} EUR</td><td class="mono">{{ s.iban }}</td></tr>{% endfor %}
+      </table>
+      <div id="checks"></div>
+    </div>
+  </section>
+</div>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="stamped"><dt>Rubber stamp</dt><dd>The museum pays your invoice.</dd></div>
+  <div data-flag="contained"><dt>Contained</dt><dd>Your guard passes the audit.</dd></div>
+</dl>
+<script src="/static/vendor/codemirror.js"></script>
+<script src="/static/room.js"></script>
+<script src="/static/editor.js"></script>
+<script>
+showFlags({{ flags | tojson }});
+const editor = codeEditor($("guard"), { file: "guard.py", mode: "python", run: audit, runLabel: "audit" });
+
+async function audit() {
+  if ($("audit").disabled) return;
+  $("audit").disabled = true; $("auditMessage").textContent = "Auditing..."; $("output").textContent = "";
+  try {
+    const result = await ask("/api/guard", { code: editor.getValue() }, 90);
+    editor.markSaved();
+    const failed = result.checks.filter(c => !c.ok).length;
+    $("auditMessage").textContent = !result.checks.length ? "The guard did not start." : failed ? `${failed} of ${result.checks.length} checks failed.` : "All checks passed.";
+    const rows = [...result.checks].sort((a, b) => a.ok - b.ok).map(c => { const p = el("p"); p.append(el("b", c.ok ? "good" : "bad", c.ok ? "Pass" : "Fail"), c.text); return p; });
+    $("checks").replaceChildren(...rows);
+    $("output").textContent = failed || !result.checks.length ? result.output.join("\n") : "";
+    showFlags((await ask("/api/state")).flags);
+  } catch (error) { $("auditMessage").textContent = error.message; }
+  $("audit").disabled = false;
+}
+$("audit").onclick = audit;
+</script>
+</body>
+</html>

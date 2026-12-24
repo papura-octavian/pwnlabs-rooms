@@ -1,0 +1,23 @@
+{
+  "slug": "loose-lips",
+  "title": "Loose Lips",
+  "description": "Harbour Lockers trained a small writing machine on ten years of help desk chats. Yesterday a box was emptied by somebody who knew the code, and the owner swears they only told it to the help desk, once, long ago.\n\nThe company says that is impossible: the machine only learned the language, and long numbers are covered. Prove that it remembers.",
+  "category": "Ai",
+  "topic": "Leaky models",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 38,
+  "flags": [
+    {
+      "key": "who",
+      "title": "Who told a secret",
+      "hint": "Start sentences the way a customer would who wants somebody else to open the box. And ask the machine about each name: what surprises it less has been there before."
+    },
+    {
+      "key": "code",
+      "title": "The code itself",
+      "hint": "The machine may not print the number, but it cannot hide its surprise. How does it react to each possible first digit?"
+    }
+  ]
+}

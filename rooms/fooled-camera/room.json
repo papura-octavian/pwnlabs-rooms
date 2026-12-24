@@ -1,0 +1,24 @@
+{
+  "slug": "fooled-camera",
+  "title": "Fooled Camera",
+  "description": "Farmer Odile bought a door for the hen house with a camera and artificial intelligence. For a hen it opens, for a fox it stays shut. It is right in 99 of 100 cases.\n\nYou have last night's picture of the fox, 16 by 16 pixels. Change it until the camera believes that this fox is a hen, first with a few visible stickers, then so gently that nobody sees a difference.",
+  "category": "Ai",
+  "topic": "Adversarial images",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "stickers",
+      "title": "A few stickers",
+      "hint": "The camera does not look at the animal, it adds up pixels. Try where a bright or a dark pixel changes the bars the most: a hen has things a fox does not have, and the other way round."
+    },
+    {
+      "key": "whisper",
+      "title": "Nobody sees a difference",
+      "hint": "One small change does nothing, but there are 256 pixels. The model file tells you for each pixel whether brighter speaks for the hen or for the fox."
+    }
+  ]
+}
