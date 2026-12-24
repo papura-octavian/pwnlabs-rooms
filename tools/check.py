@@ -3,6 +3,7 @@
     python tools/check.py                     every room that has a solve.py
     python tools/check.py ticket-1042 ...     only some
     python tools/check.py --open ticket-1042  leaves one running and prints its address
+    python tools/check.py --model qwen3.5:4b seven-locks   with another AI model than the one in room.json
     python tools/check.py --measure [...]     also writes the memory a lab used into room.json ("usualMemoryMb")
 
 Nothing here uses the platform: only Docker, the images of the rooms (tools/build.py) and pwnlabs/solver-base.
@@ -21,7 +22,8 @@ from build import read
 ROOMS = pathlib.Path(__file__).parent.parent / "rooms"
 LIMITS = ("--read-only --tmpfs /tmp:size=16m --memory 128m --memory-swap 128m --cpus 0.5 --pids-limit 100 "
           "--cap-drop ALL --security-opt no-new-privileges --sysctl net.ipv4.ip_forward=0").split()
-AI = ["-e", "PWNLABS_AI_URL=http://host.docker.internal:11434", "-e", "PWNLABS_AI_MODEL=qwen3.5:9b"]
+AI_URL = "http://host.docker.internal:11434"
+other_model = None  # set by --model
 
 
 def docker(*args: str, check: bool = True, **options) -> str:
@@ -66,7 +68,8 @@ class Copy:
             create(f"{self.name}-{c['name']}", c["image"], f"{self.name}-{c['name']}", c["name"], c.get("flags", []), c["name"],
                    ("-e", f"PWNLABS_COMPANION={c['name']}",
                     *(["--memory", f"{c['memoryMb']}m", "--memory-swap", f"{c['memoryMb']}m"] if "memoryMb" in c else [])))
-        extra = [*(AI if self.manifest.get("usesAi") else []), *(["-p", f"127.0.0.1::{self.port}"] if self.publish else [])]
+        ai = ["-e", f"PWNLABS_AI_URL={AI_URL}", "-e", f"PWNLABS_AI_MODEL={other_model or self.manifest['aiModel']}"] if self.manifest.get("usesAi") else []
+        extra = [*ai, *(["-p", f"127.0.0.1::{self.port}"] if self.publish else [])]
         if self.manifest.get("players", 1) == 2:
             extra += ["-e", "PREPARE_SECONDS=3"]
         create(self.name, f"pwnlabs/{self.manifest['slug']}:latest", self.name, "room", [k for k in self.flags if k not in given], None, extra)
@@ -181,6 +184,9 @@ def check(slug: str) -> bool:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:2] == ["--model"]:
+        other_model = sys.argv[2]
+        del sys.argv[1:3]
     if sys.argv[1:2] == ["--open"]:
         for slug in sys.argv[2:]:
             copy = Copy(slug, publish=True)
