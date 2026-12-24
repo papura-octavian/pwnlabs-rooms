@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#cdd3d6; --surface:#fff; --raised:#e6eaec; --border:#9fabb0; --text:#1c2426; --muted:#56646a; --accent:#1f7a8c; --on-accent:#fff; --flag:#1f7a8c; --on-flag:#fff; --danger:#a3321c; --success:#2f6b45; --radius:6px; }
+  h1 { font:600 46px/1.03 Barlow Condensed,sans-serif; letter-spacing:.01em; } .lab { display:grid; grid-template-columns:300px minmax(0,1fr); gap:40px; margin-top:28px; align-items:start; }
+  .printer { background:#2b3a40; border-radius:16px; padding:22px; } .printer .screen { background:#bfe3d6; color:#123; border-radius:6px; padding:14px 16px; font:14px/1.5 var(--mono); min-height:90px; } .printer .tray { height:16px; background:#1a2529; border-radius:0 0 10px 10px; margin-top:10px; } .printer .lights { display:flex; gap:8px; margin-top:12px; } .printer .lights i { width:12px; height:12px; border-radius:50%; background:#51d38a; } .printer .lights i:nth-child(2) { background:#ffd166; } .sticker { background:#fff6c7; border:1px dashed #c8a93a; padding:10px 12px; margin-top:16px; font:13px/1.5 var(--mono); transform:rotate(-1.5deg); }
+  .work { background:var(--surface); border:1px solid var(--border); padding:22px 26px 26px; } h2 { font:600 26px/1.15 Barlow Condensed,sans-serif; } form { margin-top:14px; } form input { margin-top:5px; } .row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; } .out { margin-top:16px; background:#eef3f4; border:1px solid var(--border); padding:12px 14px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.55 var(--mono); min-height:40px; }
+  @media (max-width:760px) { .lab { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Office printer &mdash; Kyocena 2400</h1><p>Every office has one, and nobody thinks about it. This one has a small web panel for the staff. You were asked to check whether it is a way into the rest of the network.</p></div>
+  <div class="lab">
+    <aside><div class="printer"><div class="screen" id="screen">Kyocena 2400&#10;Ready. 3 jobs today.&#10;Panel: please log in.</div><div class="lights"><i></i><i></i></div><div class="tray"></div></div>
+      <div class="sticker">Model: Kyocena 2400<br>Web panel login<br>user: admin<br>pass: admin<br><span class="muted">(please change me!)</span></div></aside>
+    <section class="work">
+      <div id="loginBox"><h2>Printer panel</h2><form id="login"><label>User<input id="user" autocomplete="off" required></label><label>Password<input id="password" type="password" autocomplete="off" required></label><p class="actions" style="margin-top:12px"><button>Log in</button><span id="loginMsg" role="status"></span></p></form></div>
+      <div id="adminBox" {% if not inside %}hidden{% endif %}><h2>Maintenance &mdash; send a test scan</h2><p class="muted">Enter the address of another device on the office network. The printer sends it a test scan and shows the reply, so you can tell a working device from a broken one.</p>
+        <form id="scan"><div class="row"><label>Device address<input id="to" autocomplete="off" spellcheck="false" value="http://backend:8080/" required></label><button>Send test scan</button></div></form><p id="scanMsg" class="muted" role="status" style="margin-top:8px"></p><pre class="out" id="out">No scan sent yet.</pre>
+        <p class="muted" style="margin-top:12px">The office file server is called <code>backend</code>. The printer can reach it; your own computer cannot.</p></div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("login").onsubmit = async event => {
+    event.preventDefault();
+    try { const a = await ask("/api/login", { user: $("user").value, password: $("password").value });
+      if (a.ok) { $("loginBox").hidden = true; $("adminBox").hidden = false; $("screen").textContent = "Kyocena 2400\nLogged in as admin.\nMaintenance ready."; showFlags(a.flags); }
+      else { $("loginMsg").textContent = a.message; $("loginMsg").className = "bad"; }
+    } catch (error) { $("loginMsg").textContent = error.message; $("loginMsg").className = "bad"; }
+  };
+  $("scan").onsubmit = async event => {
+    event.preventDefault(); $("scanMsg").textContent = "The printer is scanning..."; $("scanMsg").className = "muted";
+    try { const a = await ask("/api/scan", { to: $("to").value });
+      if (a.ok) { $("out").textContent = a.text; $("scanMsg").textContent = "The device answered."; refreshFlags(); }
+      else { $("scanMsg").textContent = a.message; $("scanMsg").className = "bad"; }
+    } catch (error) { $("scanMsg").textContent = error.message; $("scanMsg").className = "bad"; }
+  };
+</script>
+{% endblock %}

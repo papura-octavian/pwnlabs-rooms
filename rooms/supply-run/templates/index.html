@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#101418; --surface:#1a2026; --raised:#242d35; --border:#35424c; --text:#d6e0e6; --muted:#8897a2; --accent:#f08a3c; --on-accent:#1c0f03; --flag:#f08a3c; --on-flag:#1c0f03; --danger:#ff9d7a; --radius:5px; }
+  h1 { font:600 42px/1.03 var(--sans); } .intro code { color:var(--accent); } .now { margin-top:22px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; } .now dl { display:grid; grid-template-columns:120px 1fr; gap:4px 14px; } .now dt { color:var(--muted); } .now dd { font-family:var(--mono); overflow-wrap:anywhere; }
+  .split { margin-top:26px; } h2 { font-size:19px; margin-bottom:10px; } form { display:grid; gap:12px; } input, textarea { font:13px var(--mono); } textarea { min-height:96px; } form button { justify-self:start; }
+  .log { background:#0a0e12; border:1px solid var(--border); border-radius:6px; padding:14px 16px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); color:#9fe6c9; min-height:140px; } .steps { margin-top:10px; } .steps code { color:var(--accent); }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Harbour package registry</h1><p>The build server of the harbour company builds the website every night. For that it installs a small helper package, <code>harbour-utils</code>, from this registry. Like many build servers, it installs the <strong>newest</strong> version it finds and runs that package's install step, without asking who published it.</p><p>The registry is "internal", so it takes a new version from anybody who can reach it. You can reach it.</p></div>
+  <section class="now"><h2>harbour-utils, as the build server sees it</h2><dl><dt>version</dt><dd id="v">{{ package.version }}</dd><dt>published by</dt><dd>{{ package.publisher }}</dd><dt>install steps</dt><dd>{{ package.postinstall | replace("\n", ", ") }}</dd></dl></section>
+  <div class="split"><section><h2>Publish a version</h2><form id="publish"><label>Version <span class="muted">(higher than {{ package.version }}, so the build server picks it)</span><input id="version" value="9.9.9" autocomplete="off"></label><label>Install steps, one per line<textarea id="steps">build
+print-deploy-secret</textarea></label><button>Publish to the registry</button><p id="msg" role="status"></p></form>
+    <p class="steps muted">The build server understands a few install steps: <code>build</code>, <code>test</code>, <code>whoami</code>, and the one a careful team would never ship, <code>print-deploy-secret</code>. Anything else it skips.</p></section>
+    <section><h2>Latest build log</h2><p class="muted">The build server sends its log here after every install. It checks for new versions every few seconds.</p><pre class="log" id="log">No build yet.</pre></section></div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  async function poll() { try { const a = await ask("/api/log"); $("log").textContent = a.text; refreshFlags(); } catch { /* keep trying */ } setTimeout(poll, 3000); }
+  poll();
+  $("publish").onsubmit = async event => {
+    event.preventDefault(); $("msg").textContent = "Publishing..."; $("msg").className = "muted";
+    try { const a = await ask("/api/publish", { version: $("version").value, postinstall: $("steps").value, publisher: "you" }); $("msg").textContent = a.message; $("v").textContent = $("version").value; }
+    catch (error) { $("msg").textContent = error.message; $("msg").className = "bad"; }
+  };
+</script>
+{% endblock %}

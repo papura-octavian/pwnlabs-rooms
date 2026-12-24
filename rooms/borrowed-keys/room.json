@@ -1,0 +1,39 @@
+{
+  "slug": "borrowed-keys",
+  "title": "Borrowed Keys",
+  "description": "The Harbour Ops console sits inside a company network and can open a page on any of its machines. Your computer cannot reach those machines; the console can.\n\nOne machine leaves a password lying around. The same password opens another machine that was supposed to be safe. Find the key on the first, borrow it for the second.",
+  "category": "Pivoting",
+  "topic": "Reused passwords",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 94,
+  "flags": [
+    {
+      "key": "note",
+      "title": "The careless note",
+      "hint": "Start with the file share, the one machine that asks for no password. People write things down they should not."
+    },
+    {
+      "key": "vault",
+      "title": "The borrowed key",
+      "hint": "The vault asks for a password. You have just read one that its owner says they use everywhere. The console can send a user and a password with a request."
+    }
+  ],
+  "companions": [
+    {
+      "name": "files",
+      "image": "pwnlabs/borrowed-keys-files:latest",
+      "flags": [
+        "note"
+      ]
+    },
+    {
+      "name": "vault",
+      "image": "pwnlabs/borrowed-keys-vault:latest",
+      "flags": [
+        "vault"
+      ]
+    }
+  ]
+}

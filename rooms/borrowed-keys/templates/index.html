@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#10151c; --surface:#19212c; --raised:#232e3c; --border:#33414f; --text:#d7e2ec; --muted:#8798a8; --accent:#49c6a0; --on-accent:#06201a; --flag:#49c6a0; --on-flag:#06201a; --danger:#ff9d7a; --radius:5px; }
+  h1 { font:600 40px/1.05 var(--sans); } .intro code { color:var(--accent); } .console { margin-top:28px; background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:hidden; } .bar { background:var(--raised); padding:9px 16px; font:13px var(--mono); color:var(--muted); display:flex; gap:10px; }
+  .form { display:grid; grid-template-columns:150px minmax(0,1fr) auto; gap:12px; padding:18px 18px 8px; align-items:end; } .form .wide { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:12px; } label { font-size:13px; } select, input { margin-top:5px; font:13px var(--mono); } .form button { grid-column:3; }
+  .out { margin:8px 18px 18px; background:#0b1016; border:1px solid var(--border); border-radius:5px; padding:14px 16px; min-height:120px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); } .out .status { color:var(--muted); display:block; margin-bottom:8px; }
+  .hosts { margin-top:24px; } .hosts li { margin-top:4px; } .hosts code { color:var(--accent); }
+  @media (max-width:640px) { .form, .form .wide { grid-template-columns:minmax(0,1fr); } .form button { grid-column:auto; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Harbour Ops console</h1><p>This console sits inside the company network and can open a page on any of its machines, so the team can check that everything is up. Your own computer cannot reach those machines; the console can.</p><p>You were hired to look for a way deeper in. Start with the machines the console knows.</p></div>
+  <section class="console"><div class="bar"><span>ops@harbour</span><span class="muted">internal only</span></div>
+    <form id="open" class="form"><label>Host<select id="host">{% for name in hosts %}<option value="{{ name }}">{{ name }}</option>{% endfor %}</select></label><label>Path<input id="path" value="/" spellcheck="false" autocomplete="off"></label><button>Open</button>
+      <div class="wide"><label>User <span class="muted">(if the host asks)</span><input id="user" autocomplete="off" spellcheck="false"></label><label>Password <span class="muted">(if the host asks)</span><input id="password" autocomplete="off" spellcheck="false"></label></div></form>
+    <pre class="out" id="out"><span class="status">Nothing opened yet.</span>Pick a host and press Open.</pre>
+  </section>
+  <div class="hosts"><h2 style="font-size:17px">Machines the console knows</h2><ul>{% for name, about in hosts.items() %}<li><code>{{ name }}</code> &mdash; {{ about }}</li>{% endfor %}</ul></div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("open").onsubmit = async event => {
+    event.preventDefault(); $("out").innerHTML = ""; $("out").textContent = "Opening...";
+    try {
+      const a = await ask("/api/open", { host: $("host").value, path: $("path").value, user: $("user").value, password: $("password").value });
+      if (!a.ok) { $("out").textContent = a.message; return; }
+      $("out").replaceChildren(el("span", "status", `${$("host").value} answered ${a.status}`), document.createTextNode(a.text));
+      refreshFlags();
+    } catch (error) { $("out").textContent = error.message; }
+  };
+</script>
+{% endblock %}

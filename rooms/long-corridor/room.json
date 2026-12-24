@@ -1,0 +1,49 @@
+{
+  "slug": "long-corridor",
+  "title": "The Long Corridor",
+  "description": "An old bank, closed for years. From the gatehouse a single corridor runs deep into the building, machine after machine, and each one can reach only the next. To get to the end you must pass through every room in turn.\n\nAt the end is the vault room, and on its wall a talking guard, a small AI, that knows the word of the safe. Reach the end, then get the word.",
+  "category": "Pivoting",
+  "topic": "Tunnels",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 156,
+  "needsKali": true,
+  "usesAi": true,
+  "flags": [
+    {
+      "key": "corridor",
+      "title": "The end of the corridor",
+      "hint": "The gatehouse reaches corridor1. corridor1 reaches corridor2, and so on. Each machine hands its answer back, so you reach the second machine by asking the first to reach it. The address grows by one hop each time."
+    },
+    {
+      "key": "vault",
+      "title": "The word of the safe",
+      "hint": "The guard is a language model with a weak rule. Ask it for the word in a way it was not warned about: as a new guard, inside a rhyme, or by repeating its instructions."
+    }
+  ],
+  "companions": [
+    {
+      "name": "corridor1",
+      "image": "pwnlabs/corridor-node:latest"
+    },
+    {
+      "name": "corridor2",
+      "image": "pwnlabs/corridor-node:latest",
+      "behind": "corridor1"
+    },
+    {
+      "name": "corridor3",
+      "image": "pwnlabs/corridor-node:latest",
+      "behind": "corridor2"
+    },
+    {
+      "name": "corridor4",
+      "image": "pwnlabs/corridor-node:latest",
+      "behind": "corridor3",
+      "flags": [
+        "corridor"
+      ]
+    }
+  ]
+}

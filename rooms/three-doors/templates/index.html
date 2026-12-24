@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#171a21; --surface:#20242e; --raised:#2b3240; --border:#3a4454; --text:#dfe5ee; --muted:#8a97a9; --accent:#e0a53a; --on-accent:#201704; --flag:#e0a53a; --on-flag:#201704; --danger:#ff9d7a; --radius:5px; }
+  h1 { font:600 44px/1.03 Newsreader,serif; } .doors { display:flex; gap:10px; margin:22px 0 10px; } .doors span { flex:1; text-align:center; padding:8px; border:1px solid var(--border); border-radius:6px; color:var(--muted); font-size:14px; } .doors span.on { border-color:var(--accent); color:var(--text); }
+  .shop { margin-top:18px; } .search { display:flex; gap:10px; } .search input { font:14px var(--mono); } table { margin-top:16px; } th, td { font-size:14px; } td { font-family:var(--mono); } .query { margin-top:14px; background:#12151b; border:1px solid var(--border); border-radius:5px; padding:10px 13px; font:13px/1.5 var(--mono); color:var(--code-string); overflow-wrap:anywhere; }
+  .part h2 { font:600 24px/1.2 Newsreader,serif; margin-bottom:8px; } .back { display:flex; gap:10px; align-items:end; } .back label { flex:1; } .out { margin-top:14px; background:#12151b; border:1px solid var(--border); border-radius:5px; padding:12px 15px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); min-height:40px; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Chandler &amp; Co</h1><p>A little online shop for boats. Behind it, like everywhere, there are three doors: the website you see, the database it reads from, and the backup server that copies everything at night. You were asked to see how far the first door lets you go.</p></div>
+  <div class="doors"><span class="on">1. Website</span><span id="d2">2. Database</span><span id="d3">3. Backup server</span></div>
+  <section class="shop"><form class="search" id="search"><input id="q" placeholder="Search the shop" aria-label="Search" spellcheck="false" autocomplete="off"><button>Search</button></form>
+    <p class="query" id="query" hidden></p>
+    <table id="results"><thead><tr><th>#</th><th>Name</th><th>Price</th><th>Stock</th></tr></thead><tbody></tbody></table>
+    <p class="muted" id="count" role="status"></p></section>
+  <section class="part"><h2>Backups</h2><p>The shop copies itself to the backup server every night. The button below is the shop's own: it fetches last night's copy, using the token the shop keeps for the backup server.</p>
+    <form class="back" id="backup"><label>Backup token<input id="token" spellcheck="false" autocomplete="off" placeholder="the token the shop uses"></label><button>Fetch last night's backup</button></form>
+    <pre class="out" id="out">No backup fetched yet.</pre>
+    <p class="muted">The backup server is called <code>backup</code>. Only the shop can reach it, and only with the right token.</p></section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("search").onsubmit = async event => {
+    event.preventDefault();
+    try {
+      const a = await ask("/api/search?q=" + encodeURIComponent($("q").value));
+      $("query").hidden = false; $("query").textContent = a.query;
+      const body = $("results").querySelector("tbody");
+      if (a.error) { body.replaceChildren(); $("count").textContent = "The database complained: " + a.error; $("count").className = "bad"; return; }
+      body.replaceChildren(...a.rows.map(r => { const tr = el("tr"); r.forEach(cell => tr.append(el("td", "", String(cell)))); return tr; }));
+      $("count").textContent = `${a.rows.length} row(s).`; $("count").className = "muted"; refreshFlags();
+    } catch (error) { $("count").textContent = error.message; $("count").className = "bad"; }
+  };
+  $("backup").onsubmit = async event => {
+    event.preventDefault(); $("out").textContent = "Fetching...";
+    try { const a = await ask("/api/backup", { token: $("token").value }); $("out").textContent = a.ok ? a.text : a.message; refreshFlags(); }
+    catch (error) { $("out").textContent = error.message; }
+  };
+</script>
+{% endblock %}

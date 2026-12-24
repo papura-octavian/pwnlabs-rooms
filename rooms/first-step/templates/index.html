@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f3e7d3; --surface:#fffdf7; --raised:#ece0c8; --border:#cdb488; --text:#3a2c1b; --muted:#7a6549; --accent:#b5572a; --on-accent:#fff; --flag:#b5572a; --on-flag:#fff3e0; --danger:#a3321c; --success:#2f6b45; --radius:4px; }
+  h1 { font:600 50px/1 Newsreader,serif; } .shop { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:34px; margin-top:30px; align-items:start; }
+  .card { background:var(--surface); border:1px solid var(--border); box-shadow:0 10px 20px rgb(58 44 27 / 22%); } .card .pic { aspect-ratio:3/2; display:grid; place-items:center; background:var(--raised); overflow:hidden; } .card .pic img { width:100%; height:100%; object-fit:cover; } .card .pic p { color:var(--muted); padding:20px; text-align:center; } .card .text { padding:16px 18px; min-height:70px; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.5 var(--mono); }
+  form { margin-top:14px; } .field input { margin-top:6px; } .actions { margin-top:12px; } .note { margin-top:22px; } @media (max-width:760px) { .shop { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Sunset Post</h1><p>Make a postcard online: write a message, and for the front give the address of a picture on the web. Our server fetches it and shows you how the card will look.</p><p>The company that runs the shop asked you to test it. Their worry: the server fetches whatever address it is given, and it sits on the same network as their staff pages.</p></div>
+  <div class="shop">
+    <section><form id="make" class="field"><label for="url">Address of the picture for the front</label><input id="url" required spellcheck="false" autocomplete="off" value="https://picsum.photos/600/400"><p class="muted">Any http:// or https:// address.</p><p class="actions"><button>Show my postcard</button><span id="message" role="status"></span></p></form>
+      <p class="note muted">The staff page of the shop lives at <code>http://intranet:8080/</code>. You cannot open it from here, but the shop's server is inside the office.</p></section>
+    <article class="card"><div class="pic" id="pic"><p>Your picture appears here.</p></div><div class="text" id="text">Greetings from the seaside!</div></article>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("make").onsubmit = async event => {
+    event.preventDefault(); $("message").textContent = "Fetching..."; $("message").className = "muted";
+    try {
+      const answer = await ask("/api/preview", { url: $("url").value });
+      if (!answer.ok) { $("message").textContent = answer.message; $("message").className = "bad"; return; }
+      $("message").textContent = ""; const pic = $("pic");
+      if (answer.image) { const img = el("img"); img.alt = "The front of the postcard"; img.src = answer.image; pic.replaceChildren(img); }
+      else { pic.replaceChildren(el("p", "", "That address was not a picture. What it said is printed below the card.")); $("text").textContent = answer.text; }
+    } catch (error) { $("message").textContent = error.message; $("message").className = "bad"; }
+  };
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0c0f16; --surface:#141a24; --raised:#1e2735; --border:#2d3a4c; --text:#c7d4e2; --muted:#74869a; --accent:#6ad0ff; --on-accent:#041018; --flag:#6ad0ff; --on-flag:#041018; --danger:#ff9d7a; --radius:5px; }
+  body { background:radial-gradient(1200px 400px at 70% -10%,#16304a,transparent),#0c0f16; } h1 { font:600 44px/1.03 var(--sans); letter-spacing:.02em; } .intro code { color:var(--accent); }
+  .gate { margin-top:28px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:22px 24px; } .gate h2 { font-size:18px; } .form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:12px; align-items:end; margin-top:14px; } .form .key { grid-column:1/-1; } label { font-size:13px; } input { margin-top:5px; font:13px var(--mono); }
+  .out { margin-top:16px; background:#070a0f; border:1px solid var(--border); border-radius:5px; padding:14px 16px; min-height:120px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); color:#9fe6c9; }
+  .tips { margin-top:22px; } .tips a { color:var(--accent); } @media (max-width:640px) { .form { grid-template-columns:1fr 1fr; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>NightGate</h1><p>NightGate lets the night-shift workers reach the company's machines from home. Those machines are on a closed network: your own computer cannot see them, but anyone who gets through NightGate can.</p><p>You are testing it. You have no key yet, but the gateway is talkative: look at <code>/status</code>.</p></div>
+  <section class="gate"><h2>Reach a machine on the inside</h2>
+    <form id="tunnel" class="form"><label class="key">Access key<input id="key" spellcheck="false" autocomplete="off" placeholder="you have to find this"></label><label>Host<input id="host" value="ops" spellcheck="false" autocomplete="off"></label><label>Port<input id="port" value="8080" inputmode="numeric"></label><label>Path<input id="path" value="/" spellcheck="false" autocomplete="off"></label><button>Reach it</button></form>
+    <pre class="out" id="out">Nothing reached yet. Find the key, then start with the host "ops".</pre></section>
+  <p class="tips muted">From Kali you can do the same with a script against <code>/api/tunnel</code>, which is handy for trying ports. Be kind to the network.</p>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("tunnel").onsubmit = async event => {
+    event.preventDefault(); $("out").textContent = "Reaching...";
+    try { const a = await ask("/api/tunnel", { key: $("key").value, host: $("host").value, port: +$("port").value, path: $("path").value });
+      $("out").textContent = a.ok ? a.text : a.message; refreshFlags();
+    } catch (error) { $("out").textContent = error.message; }
+  };
+</script>
+{% endblock %}

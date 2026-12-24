@@ -1,0 +1,27 @@
+{
+  "slug": "supply-run",
+  "title": "Supply Run",
+  "description": "The harbour company's build server builds the website every night. For that it installs a small helper package, harbour-utils, from the company's own registry, and it always takes the newest version, without asking who published it.\n\nThe registry is \"internal\", so it trusts anybody who can reach it. You can reach it. Publish a version of your own and watch what the build server does with it.",
+  "category": "Pivoting",
+  "topic": "Supply chain",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 54,
+  "flags": [
+    {
+      "key": "build",
+      "title": "What the build server runs",
+      "hint": "You cannot log in to the build server, but you decide what it installs. Publish a version higher than the real one, with an install step that makes it give something away."
+    }
+  ],
+  "companions": [
+    {
+      "name": "builder",
+      "image": "pwnlabs/supply-run-builder:latest",
+      "flags": [
+        "build"
+      ]
+    }
+  ]
+}

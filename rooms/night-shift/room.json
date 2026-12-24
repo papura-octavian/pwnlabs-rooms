@@ -1,0 +1,40 @@
+{
+  "slug": "night-shift",
+  "title": "Night Shift",
+  "description": "NightGate lets the company's night workers reach its machines from home. Those machines sit on a closed network that your own computer cannot see. Anyone who gets through NightGate can.\n\nFind your way through the gateway, then explore the network behind it until you open the document safe. It is not on the port you would expect.",
+  "category": "Pivoting",
+  "topic": "Tunnels",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 92,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "gateway",
+      "title": "Through the wall",
+      "hint": "The gateway guards itself with a key you do not have. But a forgotten debug page talks too much. Look at /status."
+    },
+    {
+      "key": "safe",
+      "title": "The document safe",
+      "hint": "Once inside, ask the operations dashboard what else is on the network. One machine is on an unusual port. Reach it through the gateway, like any other."
+    }
+  ],
+  "companions": [
+    {
+      "name": "ops",
+      "image": "pwnlabs/night-shift-ops:latest",
+      "flags": [
+        "gateway"
+      ]
+    },
+    {
+      "name": "safe",
+      "image": "pwnlabs/night-shift-safe:latest",
+      "flags": [
+        "safe"
+      ]
+    }
+  ]
+}

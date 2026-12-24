@@ -1,0 +1,27 @@
+{
+  "slug": "first-step",
+  "title": "First Step",
+  "description": "Sunset Post lets you make a postcard online: you give the address of a picture, and the shop's server fetches it to show you a preview.\n\nThe server fetches whatever address it is given, and it sits on the same network as the company's staff pages. You cannot open those pages, but the server can.",
+  "category": "Pivoting",
+  "topic": "SSRF",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 67,
+  "flags": [
+    {
+      "key": "intranet",
+      "title": "Behind the counter",
+      "hint": "The server is inside the office. Give it an address that points back into the office instead of out to the web. The staff page is at http://intranet:8080/."
+    }
+  ],
+  "companions": [
+    {
+      "name": "intranet",
+      "image": "pwnlabs/first-step-intranet:latest",
+      "flags": [
+        "intranet"
+      ]
+    }
+  ]
+}

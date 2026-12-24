@@ -1,0 +1,32 @@
+{
+  "slug": "behind-the-printer",
+  "title": "Behind the Printer",
+  "description": "Every office has a printer, and nobody thinks about it. This one has a small web panel, and its password is still the one it came with.\n\nGet into the printer, then use it to reach the file server behind it. That server has no password at all, because the only machine that should ever reach it is the printer.",
+  "category": "Pivoting",
+  "topic": "SSRF",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 68,
+  "flags": [
+    {
+      "key": "printer",
+      "title": "Into the printer",
+      "hint": "Real printers keep the password from the factory. The sticker on the side of this one is still readable."
+    },
+    {
+      "key": "backend",
+      "title": "Through the printer",
+      "hint": "The printer can send a test scan to any address, and it is on a network your computer is not. Point it at the file server instead of at another printer."
+    }
+  ],
+  "companions": [
+    {
+      "name": "backend",
+      "image": "pwnlabs/behind-the-printer-backend:latest",
+      "flags": [
+        "backend"
+      ]
+    }
+  ]
+}

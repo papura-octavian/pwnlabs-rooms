@@ -1,0 +1,32 @@
+{
+  "slug": "three-doors",
+  "title": "Three Doors",
+  "description": "Chandler & Co is a small online shop for boats. Behind it, like everywhere, there are three doors: the website you see, the database it reads from, and the backup server that copies everything at night.\n\nThe search box reaches the database. The database knows how to reach the backup server. See how far the first door lets you go.",
+  "category": "Pivoting",
+  "topic": "SQL injection",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 65,
+  "flags": [
+    {
+      "key": "database",
+      "title": "Door 2: the database",
+      "hint": "The search box puts what you type straight into its question to the database. Four columns are shown. There is another table next to the products."
+    },
+    {
+      "key": "backup",
+      "title": "Door 3: the backup server",
+      "hint": "The backup server trusts the shop, and the shop proves who it is with a token. You just read that token out of the database."
+    }
+  ],
+  "companions": [
+    {
+      "name": "backup",
+      "image": "pwnlabs/three-doors-backup:latest",
+      "flags": [
+        "backup"
+      ]
+    }
+  ]
+}
