@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#3a3f36; --surface:#ece3c8; --raised:#d9ceac; --border:#a89c78; --text:#ece3c8; --muted:#b9b496; --accent:#e2a33a; --on-accent:#2a2410; --flag:#e2a33a; --on-flag:#2a2410; --danger:#ffb09c; --success:#cfe39a; }
+  body { background:#3a3f36 linear-gradient(#444a40,#343930); } h1 { font:500 40px/1.1 Oswald,sans-serif; letter-spacing:.01em; }
+  .flags { --surface:#2b2f28; --border:#555b4d; --muted:#b9b496; --text:#ece3c8; }
+  .radio { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:36px; align-items:end; } .dial { width:210px; }
+  .desk { margin-top:30px; background:#ece3c8; color:#2d2a20; padding:26px 0 20px; border-radius:2px; box-shadow:0 14px 26px rgb(0 0 0 / 34%); --muted:#6b6347; --text:#2d2a20; }
+  .desk > p, .desk > .actions { padding-inline:28px; } .tape { overflow-x:auto; padding:18px 28px 20px; outline-offset:-3px; } .grid { display:grid; grid-auto-flow:column; grid-auto-columns:27px; grid-template-rows:20px 28px 36px 14px 28px 36px; width:max-content; }
+  .grid > * { display:grid; place-items:center; font:700 15px "Courier Prime",monospace; } .grid .n { font-weight:400; font-size:11px; color:#7d744f; } .grid .hex { background:#d9ceac; border-right:1px solid #ece3c8; } .grid .b { background:#c9d2b8; }
+  .grid input { width:27px; height:36px; padding:0; text-align:center; border:0; border-right:1px solid #ece3c8; border-radius:0; border-bottom:2px solid #a89c78; background:#fbf6e4; color:#7a1f12; font:700 19px "Courier Prime",monospace; text-transform:uppercase; } .grid input:focus { background:#ffe9a8; outline:2px solid #7a1f12; outline-offset:-2px; }
+  .label { font:500 17px Oswald,sans-serif; } .log { margin-top:38px; } .log form { grid-template-columns:repeat(4,minmax(0,1fr)); } .log form > button, .log form > .message { grid-column:1/-1; justify-self:start; } .log input { background:#2b2f28; border-color:#6d7262; margin-top:5px; }
+  @media (max-width:800px) { .radio { grid-template-columns:minmax(0,1fr); } .dial { display:none; } .log form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="radio">
+    <div class="intro"><h1>Listening post 4, night watch</h1>
+      <p>You sit at the receiver and write down what other people send. For a year the station on 6840 kHz has been silent to us: its operators use a one-time pad, a sheet of random numbers as long as the message, and nobody can break that.</p>
+      <p>Tonight the operator was in a hurry. Two messages came in, and both were encrypted with <strong>the same sheet</strong>. The first was sent at six in the morning, when that station always sends the weather. The second one is the one we want.</p></div>
+    <svg class="dial" viewBox="0 0 210 130" aria-hidden="true"><rect width="210" height="130" rx="8" fill="#22261f"/><path d="M20 104a85 85 0 0 1 170 0z" fill="#f0dfa4"/><g stroke="#2d2a20" stroke-width="2"><path d="M35 92l9 5M52 63l9 8M77 43l5 10M105 36v11M133 43l-5 10M158 63l-9 8M175 92l-9 5"/></g><path d="m105 104 34-50" stroke="#a8321f" stroke-width="3"/><circle cx="105" cy="104" r="8" fill="#a8321f"/><circle cx="24" cy="118" r="5" fill="#e2a33a"/></svg>
+  </header>
+  <section class="desk" aria-label="Work sheet">
+    <p>Each column is one letter. A message was made by combining (XOR) each letter with the number on the sheet in the same place. Write what you believe one message says, and the sheet fills in what the other must then say. If the guess is right, both rows read like language.</p>
+    <div class="tape" tabindex="0" aria-label="The two messages, letter by letter"><div class="grid" id="grid" data-one="{{ messages[0] }}" data-two="{{ messages[1] }}"></div></div>
+    <p class="actions"><button type="button" class="quiet" id="clear" style="color:#2d2a20;border-color:#a89c78">Clean sheet</button><span class="muted" id="count" role="status"></span></p>
+    <p style="margin-top:14px"><code data-hex="{{ messages[0] }}">First message: {{ messages[0] }}</code></p><p style="margin-top:8px"><code data-hex="{{ messages[1] }}">Second message: {{ messages[1] }}</code></p>
+  </section>
+  <section class="log stack">
+    <h2>Report to the day watch</h2>
+    <form data-answer="meeting">
+      <label>Who is met<input required autocomplete="off"></label><label>Where (two words)<input required autocomplete="off"></label><label>Which day<input required autocomplete="off"></label><label>At what hour<input required autocomplete="off"></label>
+      <button>File the report</button><p class="message" role="status"></p>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const grid = $("grid"), bytes = hex => hex.match(/../g).map(h => parseInt(h, 16));
+  const cipher = [bytes(grid.dataset.one), bytes(grid.dataset.two)], size = cipher[0].length, cells = [[], []];
+  for (let i = 0; i < size; i++) {
+    grid.append(el("span", "n", i % 5 ? "" : String(i + 1)));
+    for (const row of [0, 1]) {
+      grid.append(el("span", "hex" + (row ? " b" : ""), cipher[row][i].toString(16).padStart(2, "0")));
+      const input = el("input"); input.maxLength = 1; input.setAttribute("aria-label", `Message ${row + 1}, letter ${i + 1}`); input.autocomplete = "off";
+      input.onbeforeinput = event => { if (event.data) { event.preventDefault(); write(row, i, event.data); } };
+      input.oninput = () => { if (!input.value) { cells[1 - row][i].value = ""; keep(); } };
+      input.onkeydown = event => {
+        const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (move) { cells[row][i + move]?.focus(); event.preventDefault(); }
+        if (event.key === "Backspace" && !input.value) { cells[row][i - 1]?.focus(); }
+      };
+      input.onpaste = event => { event.preventDefault(); write(row, i, event.clipboardData.getData("text")); };
+      cells[row][i] = input; grid.append(input);
+      if (!row) grid.append(el("span"));
+    }
+  }
+  function write(row, from, text) {
+    let i = from;
+    for (const letter of text.toUpperCase()) {
+      if (i >= size) break;
+      const other = letter.charCodeAt(0) ^ cipher[0][i] ^ cipher[1][i];
+      cells[row][i].value = letter; cells[1 - row][i].value = other >= 32 && other < 127 ? String.fromCharCode(other) : "\u25a1"; i++;
+    }
+    cells[row][Math.min(i, size - 1)].focus(); keep();
+  }
+  // The work sheet survives a reload of the page.
+  function keep() { const row = cells[0].map(c => c.value || "\0").join(""); sessionStorage.sheet = row; $("count").textContent = `${row.replaceAll("\0", "").length} of ${size} letters filled in`; }
+  const kept = sessionStorage.sheet ?? "";
+  for (let i = 0; i < Math.min(kept.length, size); i++) if (kept[i] !== "\0" && kept[i] !== "\u25a1") { cells[0][i].value = kept[i]; const o = kept.charCodeAt(i) ^ cipher[0][i] ^ cipher[1][i]; cells[1][i].value = o >= 32 && o < 127 ? String.fromCharCode(o) : "\u25a1"; }
+  $("clear").onclick = () => { for (const row of cells) for (const c of row) c.value = ""; keep(); cells[0][0].focus(); };
+  keep();
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{
+  "slug": "grandmas-recipe",
+  "title": "Grandma's Recipe",
+  "description": "Your grandmother won the village fair eleven years in a row and never said how. When she moved to the coast she gave you her recipe box: \"You were always the one who liked puzzles.\"\n\nThere are three cards in it. None of them can simply be read, and what one card says helps you with the next.",
+  "category": "Crypto",
+  "topic": "Classic ciphers",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "jar",
+      "title": "The jar",
+      "hint": "Every letter on the first card was moved by the same number of places. There are only 25 ways to do that."
+    },
+    {
+      "key": "bowl",
+      "title": "The bowl",
+      "hint": "The word from the first card is written again and again under the text. Each of its letters says how far to turn."
+    },
+    {
+      "key": "oven",
+      "title": "The secret",
+      "hint": "First turn the tapping into letters. If they still make no sense, remember what a mirror does to the alphabet."
+    }
+  ]
+}

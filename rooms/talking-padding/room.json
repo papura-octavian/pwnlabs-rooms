@@ -1,0 +1,24 @@
+{
+  "slug": "talking-padding",
+  "title": "Talking Padding",
+  "description": "In the Hotel Corvin letters travel through the walls in brass capsules. They are encrypted, and only the machine in the cellar has the key.\n\nYou caught a capsule on its way to the vault. You cannot open it, but there is a hatch in the corridor, and the machine tells you politely what was wrong with every capsule you put in. Read the letter. Then write one.",
+  "category": "Crypto",
+  "topic": "Block ciphers",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 42,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "letter",
+      "title": "The sealed letter",
+      "hint": "There are two ways to be refused, and they mean different things. One of them tells you something about the last byte. Change the block before it."
+    },
+    {
+      "key": "order",
+      "title": "An order of your own",
+      "hint": "To read a block you found out what the machine makes of it before the last step. With that, you can choose what the text will be, starting from the end."
+    }
+  ]
+}

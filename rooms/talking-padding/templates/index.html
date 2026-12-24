@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#17323a; --surface:#1f424c; --raised:#2a5561; --border:#4b7a86; --text:#f1ead9; --muted:#b3c9c9; --accent:#d99a4e; --on-accent:#23160a; --flag:#d99a4e; --on-flag:#23160a; --danger:#ffb3a0; --success:#b8e0a0; --radius:20px; }
+  h1 { font:600 46px/1.05 Newsreader,serif; } .hall { margin-top:30px; background:#112830; border-radius:26px; padding:22px; }
+  .hall svg { display:block; width:100%; } .hall text { font:600 17px Newsreader,serif; fill:#f1ead9; text-anchor:middle; } .pipe { fill:none; stroke:#b87a35; stroke-width:26; } .shine { fill:none; stroke:#e9b877; stroke-width:5; } .lamp { fill:#3a5a63; transition:fill .2s; } .lamp.on { fill:#ffd27a; } .lamp.stop { fill:#ff7f66; }
+  .capsule { font:14px/1.7 var(--mono); overflow-wrap:anywhere; } .split { margin-top:36px; } .split h2 { font:600 27px/1.15 Newsreader,serif; margin-bottom:10px; } textarea { min-height:120px; border-radius:12px; margin-top:6px; } form { display:grid; gap:12px; } form button { justify-self:start; } input:not([type=checkbox]) { border-radius:12px; margin-top:5px; }
+  .paper { background:#f1ead9; color:#2a2419; border-radius:4px; padding:20px 24px; --muted:#6a5f49; } .book { list-style:none; padding:0; margin-top:14px; font-size:14px; } .book li { border-top:1px solid var(--border); padding:6px 0; }
+  @media (max-width:600px) { .hall { overflow-x:auto; } .hall svg { width:640px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>The pneumatic post of the Hotel Corvin</h1>
+    <p>Letters travel through the walls of this hotel in brass capsules, blown by air. Every letter is encrypted with AES in CBC mode, and only the machine in the cellar has the key. It unpacks a capsule, checks the packing at the end of the text (PKCS#7 padding), reads the address and sends the letter on.</p>
+    <p>You are in the service corridor, next to an open hatch. You caught one capsule on its way to the vault. You cannot read it, but you can put capsules into the hatch all night, and the machine always says politely what was wrong with them.</p></div>
+  <div class="hall"><svg viewBox="0 0 960 190" role="img" aria-label="The way of a capsule: hatch, unpacking press, address desk, vault"><path class="pipe" d="M20 60H940"/><path class="shine" d="M20 54H940"/>
+    <g id="way">{% for name, x in [("Hatch", 130), ("Unpacking press", 370), ("Address desk", 610), ("Vault", 850)] %}<rect x="{{ x - 66 }}" y="24" width="132" height="76" rx="12" fill="#2a5561" stroke="#e9b877" stroke-width="3"/><circle class="lamp" cx="{{ x }}" cy="62" r="15"/><text x="{{ x }}" y="138">{{ name }}</text>{% endfor %}</g></svg>
+    <p id="said" role="status" style="text-align:center;margin:auto">The machine is waiting.</p></div>
+  <div class="split">
+    <section><h2>The capsule you caught</h2><div class="paper"><p class="capsule" id="capsule">{{ capsule }}</p></div>
+      <p class="muted" style="margin:10px 0 28px">The first 16 bytes are the starting block (IV), then follow the encrypted blocks. Letters look like <code>to=...;text=...</code></p>
+      <h2>What does it say?</h2>
+      <form data-answer="letter"><label>What is hidden<input required autocomplete="off"></label><label>The word for the door<input required autocomplete="off"></label><button>I read the letter</button><p class="message" role="status"></p></form></section>
+    <section><h2>Put a capsule into the hatch</h2>
+      <form id="send"><label>Capsule, in hex<textarea id="hex" required spellcheck="false"></textarea></label><button>Send it</button></form>
+      <p class="muted" style="margin-top:14px">You will need more hands than two. A script can use the hatch as well: <code>POST /api/send</code> with the JSON <code>{"capsule": "..."}</code>.</p>
+      <h2 style="margin-top:30px">For the vault</h2><p>The vault opens for a letter addressed to it whose text is exactly <code>open the door</code>.</p>
+      <ul class="book" id="book"></ul></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("hex").value = $("capsule").textContent;
+  const stops = ["hatch", "press", "desk", "vault"], lamps = [...document.querySelectorAll(".lamp")];
+  $("send").onsubmit = async event => {
+    event.preventDefault();
+    try {
+      const answer = await ask("/api/send", { capsule: $("hex").value.replace(/\s/g, "") }), at = stops.indexOf(answer.stop);
+      lamps.forEach((lamp, i) => lamp.setAttribute("class", "lamp" + (i < at || at === 3 ? " on" : i === at ? " stop" : "")));
+      $("said").textContent = answer.message; $("book").prepend(el("li", "", answer.message)); while ($("book").children.length > 5) $("book").lastChild.remove();
+      if (answer.flags) showFlags(answer.flags);
+    } catch (error) { $("said").textContent = error.message; }
+  };
+</script>
+{% endblock %}

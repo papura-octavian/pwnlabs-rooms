@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#e9e6df; --surface:#fff; --raised:#dedad0; --border:#1c1c1c; --text:#1c1c1c; --muted:#55524a; --accent:#e5007e; --on-accent:#fff; --flag:#0057b8; --on-flag:#fff; --danger:#b3003f; --success:#00664a; --radius:0; }
+  body { background:#e9e6df radial-gradient(#cfcabd 1px,transparent 1.5px) 0 0/9px 9px; } .page { max-width:1080px; }
+  .mast { display:flex; flex-wrap:wrap; gap:0; align-items:flex-start; } .mast span { display:inline-block; padding:4px 12px 8px; font:500 clamp(38px,7vw,74px)/1 Oswald,sans-serif; }
+  .mast span:nth-child(1) { background:#1c1c1c; color:#fff; transform:rotate(-2.5deg); } .mast span:nth-child(2) { background:#ffe600; transform:rotate(1.5deg) translateY(8px); font-family:"Courier Prime",monospace; font-weight:700; } .mast span:nth-child(3) { background:#e5007e; color:#fff; transform:rotate(-1deg) translateY(-3px); font-family:Newsreader,serif; font-weight:600; }
+  .intro { background:#fff; border:2px solid #1c1c1c; padding:20px 24px; margin-top:30px; box-shadow:7px 7px 0 #0057b8; }
+  .step { margin-top:46px; } .step h2 { font:500 30px/1.1 Oswald,sans-serif; margin-bottom:12px; } .row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; } .row label { flex:1 1 280px; } .row input { border-width:2px; margin-top:5px; font-size:15px; }
+  .strips { display:flex; flex-wrap:wrap; gap:14px 10px; min-height:84px; padding:16px; border:2px dashed #55524a; margin-top:14px; } .strips:empty::before { content:attr(data-empty); color:#55524a; }
+  .strip { background:var(--c); color:#1c1c1c; border:0; padding:10px 12px 8px; text-align:left; box-shadow:2px 3px 0 rgb(28 28 28 / 28%); transform:rotate(var(--r)); clip-path:polygon(0 4%,6% 0,24% 3%,50% 0,78% 4%,100% 0,99% 60%,100% 97%,70% 100%,40% 96%,18% 100%,0 97%); font:700 14px/1.4 "Courier Prime",monospace; display:grid; } .strip small { font-weight:400; font-size:12px; } .strip b { white-space:pre; }
+  .strip:hover { filter:brightness(1.06); } .hint { margin-top:10px; color:var(--muted); } #card { margin-top:14px; border-width:2px; min-height:74px; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1 class="mast" aria-label="Glue Club Gazette"><span>GLUE</span><span>club</span><span>Gazette</span></h1>
+  <div class="intro"><p>The Glue Club makes a paper magazine with scissors and too much coffee. Members get a card, and the reader at the door lets them in. The role on the card decides what happens next: <strong>readers</strong> wait for Monday, <strong>editors</strong> sit at the table and see the issue first.</p><p>The text on the card is encrypted, so nobody can write "editor" on it. The club treasurer is proud of that: "AES. We cut the text into pieces of 16 letters and lock each piece with the same key."</p></div>
+  <section class="step"><h2>Ask for a card</h2>
+    <form class="row" id="ask"><label>Your name on the card<input id="name" maxlength="64" value="Sam" required autocomplete="off"></label><button>Print the card</button></form>
+    <p class="hint">Print as many as you like. Every piece of a new card lands on the floor below, with the 16 letters that are locked in it.</p>
+    <p class="error" id="ask-error" role="status"></p>
+    <div class="strips" id="floor" data-empty="No pieces yet."></div>
+  </section>
+  <section class="step"><h2>Your cutting mat</h2>
+    <p>Click a piece on the floor to glue a copy of it to the end of your card. Click a piece on the mat to take it off.</p>
+    <div class="strips" id="mat" data-empty="The mat is empty."></div>
+    <label style="display:block;margin-top:14px">The card, as the door reads it<textarea id="card" spellcheck="false" autocomplete="off"></textarea></label>
+    <p class="actions" style="margin-top:12px"><button id="enter" type="button">Hold it to the reader</button><button id="clear" type="button" class="quiet">Clear the mat</button><span id="said" role="status"></span></p>
+  </section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const colours = ["#ffe600", "#9fd8ff", "#ffb3d9", "#c9f0a8", "#ffc48a", "#fff"], seen = new Map();
+  // The same piece always looks the same: that is what this kind of encryption gives away.
+  function strip(hex, onclick) {
+    const known = seen.get(hex), button = el("button", "strip"); button.type = "button";
+    const n = parseInt(hex.slice(0, 4), 16) || 0; button.style.setProperty("--c", colours[n % 6]); button.style.setProperty("--r", (n % 5 - 2) * 0.7 + "deg");
+    button.append(el("b", "", known ?? "unknown piece"), el("small", "", hex.slice(0, 16)), el("small", "", hex.slice(16))); button.onclick = onclick; return button;
+  }
+  const pieces = () => $("card").value.replace(/\s/g, "").match(/.{1,32}/g) ?? [];
+  function draw() { $("mat").replaceChildren(...pieces().map((hex, i) => strip(hex, () => { const all = pieces(); all.splice(i, 1); $("card").value = all.join(""); draw(); }))); }
+  $("card").oninput = draw; $("clear").onclick = () => { $("card").value = ""; draw(); };
+  $("ask").onsubmit = async event => {
+    event.preventDefault(); $("ask-error").textContent = "";
+    try {
+      const { card, text } = await ask("/api/card", { name: $("name").value });
+      card.match(/.{32}/g).forEach((hex, i) => {
+        if (seen.has(hex)) return;
+        const part = text.slice(i * 16, i * 16 + 16); seen.set(hex, part.length < 16 ? part + "\u25aa".repeat(16 - part.length) : part);
+        $("floor").append(strip(hex, () => { $("card").value = pieces().join("") + hex; draw(); }));
+      });
+    } catch (error) { $("ask-error").textContent = error.message; }
+  };
+  $("enter").onclick = async () => {
+    try { const a = await ask("/api/enter", { card: pieces().join("") }); $("said").textContent = a.message; $("said").className = a.passed ? "good" : "bad"; if (a.flags) showFlags(a.flags); }
+    catch (error) { $("said").textContent = error.message; $("said").className = "bad"; }
+  };
+</script>
+{% endblock %}

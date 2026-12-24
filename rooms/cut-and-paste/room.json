@@ -1,0 +1,18 @@
+{
+  "slug": "cut-and-paste",
+  "title": "Cut and Paste",
+  "description": "The Glue Club makes a paper magazine with scissors and too much coffee. Members have an encrypted card: readers get the paper on Monday, editors sit at the table and see it first.\n\nYou can print as many cards as you like, but only for readers. The treasurer says nobody can change what is on a card.",
+  "category": "Crypto",
+  "topic": "Block ciphers",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 38,
+  "flags": [
+    {
+      "key": "editor",
+      "title": "The editors' table",
+      "hint": "Every piece of 16 letters is locked on its own, and the lock does not care where the piece is glued. What must a piece say, and which name puts it there?"
+    }
+  ]
+}

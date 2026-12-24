@@ -1,0 +1,18 @@
+{
+  "slug": "twice-used-pad",
+  "title": "Twice-Used Pad",
+  "description": "You are on night watch at a listening post. For a year one radio station could not be read, because its operators use a one-time pad: random numbers, as long as the message, used once.\n\nTonight somebody was in a hurry and used the same sheet for two messages. One of them is the morning weather. Find out what the other one says.",
+  "category": "Crypto",
+  "topic": "One-time pad",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "flags": [
+    {
+      "key": "meeting",
+      "title": "The meeting",
+      "hint": "You do not need the sheet of numbers. Where both messages were encrypted with the same number, it cancels out. Start with words a weather report is sure to have."
+    }
+  ]
+}

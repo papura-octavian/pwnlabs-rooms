@@ -1,0 +1,24 @@
+{
+  "slug": "small-primes",
+  "title": "Small Primes",
+  "description": "Primo sells locks made of numbers. Shops, banks and one opera house trust them, because \"the lock is public, only we have the key\".\n\nA customer sent a note through a Primo lock. You were hired to find out if anybody else could have read it.",
+  "category": "Crypto",
+  "topic": "RSA",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "primes",
+      "title": "The two primes",
+      "hint": "The brochure says one of the primes has a handy pocket size. How long does a computer need to try every small number?"
+    },
+    {
+      "key": "note",
+      "title": "The note in the lock",
+      "hint": "With both primes you can work out the private key like Primo did. The number you get is text: look at its bytes."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f0c419; --surface:#fff; --raised:#f7e9a8; --border:#1a1a1a; --text:#1a1a1a; --muted:#4d4622; --accent:#1a1a1a; --on-accent:#f0c419; --flag:#1a1a1a; --on-flag:#f0c419; --danger:#9c1c12; --success:#14532d; --radius:0; }
+  h1 { font:500 clamp(56px,10vw,124px)/.92 Oswald,sans-serif; letter-spacing:-.02em; } .front { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:30px; align-items:end; border-bottom:6px solid #1a1a1a; padding-bottom:26px; } .front p { font-size:17px; margin-top:16px; }
+  .plate { background:#fff; border:3px solid #1a1a1a; } .plate dl { display:grid; grid-template-columns:120px minmax(0,1fr); } .plate dt, .plate dd { padding:14px 18px; border-bottom:1px solid #1a1a1a; } .plate dl > :nth-last-child(-n+2) { border-bottom:0; } .plate dt { font:500 24px/1.2 Oswald,sans-serif; background:#f7e9a8; } .plate dt small { display:block; font:400 13px/1.35 var(--sans); } .plate dd { font:14px/1.6 var(--mono); overflow-wrap:anywhere; user-select:all; }
+  .how { margin-top:36px; } .how h2 { font:500 30px/1.1 Oswald,sans-serif; margin-bottom:10px; } .how form { display:grid; gap:12px; } .how input { border-width:2px; margin-top:5px; } .how button { justify-self:start; } .how li + li { margin-top:8px; }
+  @media (max-width:760px) { .front { grid-template-columns:minmax(0,1fr); } .front svg { width:130px; } .plate dl { grid-template-columns:minmax(0,1fr); } .plate dt { border-bottom:0; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="front">
+    <div><h1>Primo Locks</h1><p>"The lock is public. Only we have the key." Primo sells locks made of numbers to shops, banks and one opera house. A customer sent a note through a Primo lock, and you were hired to find out if anybody else could read it.</p></div>
+    <svg viewBox="0 0 250 230" role="img" aria-label="A padlock with a tiny second keyhole"><path d="M62 104V74a63 63 0 0 1 126 0v30" fill="none" stroke="#1a1a1a" stroke-width="24"/><path d="M26 100h198v124H26z" fill="#1a1a1a"/><circle cx="96" cy="150" r="22" fill="#f0c419"/><path d="m88 160-9 42h34l-9-42z" fill="#f0c419"/><circle cx="176" cy="188" r="4" fill="#f0c419"/><path d="m174.500 190-1.500 8h6l-1.500-8z" fill="#f0c419"/></svg>
+  </header>
+  <section class="plate" style="margin-top:30px" aria-label="The public key and the note">
+    <dl><dt>n<small>two primes, multiplied</small></dt><dd id="n">{{ n }}</dd><dt>e<small>the public exponent</small></dt><dd id="e">{{ e }}</dd><dt>c<small>the encrypted note</small></dt><dd id="c">{{ c }}</dd></dl>
+  </section>
+  <div class="split how">
+    <section><h2>How a Primo lock works</h2>
+      <ul><li>Primo picks two secret primes, p and q, and publishes only n = p &times; q.</li><li>The note is turned into one big number m: its bytes, read as a number, the first byte being the most significant.</li><li>Locking: c = m<sup>e</sup> mod n. Everybody can do that.</li><li>Unlocking: m = c<sup>d</sup> mod n, where d is the inverse of e modulo (p &minus; 1)(q &minus; 1). For that you need p and q.</li><li>The brochure says: "To save time in the workshop, one of our primes is a handy pocket size."</li></ul></section>
+    <section><h2>What you found</h2>
+      <form id="primes"><label>First prime<input name="p" required inputmode="numeric" autocomplete="off"></label><label>Second prime<input name="q" required inputmode="numeric" autocomplete="off"></label><button>These are the primes</button><p class="message" role="status"></p></form>
+      <form data-answer="note" style="margin-top:28px"><label>The number of the box in the note<input required autocomplete="off"></label><label>What is in the box<input required autocomplete="off"></label><button>This is the note</button><p class="message" role="status"></p></form></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("primes").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.target, message = form.querySelector(".message"); message.className = "message";
+    try { const a = await ask("/api/primes", { p: form.p.value, q: form.q.value }); message.textContent = a.message; message.classList.add(a.correct ? "good" : "bad"); if (a.flags) showFlags(a.flags); }
+    catch (error) { message.textContent = error.message; message.classList.add("bad"); }
+  };
+</script>
+{% endblock %}

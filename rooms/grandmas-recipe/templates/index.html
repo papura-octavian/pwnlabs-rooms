@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#8fb8ae; --surface:#fffdf6; --raised:#eef3ea; --border:#b9cbbd; --text:#33302c; --muted:#5f6a62; --accent:#c23b2e; --on-accent:#fff; --flag:#c23b2e; --on-flag:#fff6dc; --success:#2c6e49; --danger:#a3271c; }
+  body { background:#8fb8ae; background-image:linear-gradient(#a3c7be 3px,transparent 3px),linear-gradient(90deg,#a3c7be 3px,transparent 3px); background-size:92px 92px; }
+  .page { max-width:1080px; } h1 { font:600 58px/1 Caveat,cursive; color:#23443c; } .lead { color:#1f3a33; font-size:16px; margin-top:8px; }
+  .kitchen { display:grid; grid-template-columns:minmax(0,1fr) 316px; gap:34px; align-items:start; margin-top:30px; }
+  .card { background:var(--surface); border-radius:3px; padding:0 30px 26px; box-shadow:0 2px 0 #d9d2bd,0 12px 22px rgb(31 58 51 / 24%); position:relative; }
+  .card + .card { margin-top:26px; } .card header { display:flex; justify-content:space-between; align-items:end; border-bottom:2px solid #d8564a; padding:18px 0 6px; font:600 30px/1.1 Caveat,cursive; }
+  .card .code { font:400 19px/34px "Courier Prime",monospace; background:repeating-linear-gradient(transparent 0 33px,#bcd3e4 33px 34px); padding:0 0 1px; margin:0 0 18px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+  .card .aside { font:600 23px/1.25 Caveat,cursive; color:#2f5c8a; margin-bottom:16px; } .card form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; } .card form label, .card form .message { grid-column:1/-1; } .card form input { font-size:15px; }
+  .box { border:2px dashed #23443c; border-radius:3px; padding:18px 30px; color:#23443c; margin-top:26px; }
+  .towel { background:#fffdf6; padding:22px 22px 30px; border-top:14px solid #c23b2e; box-shadow:0 12px 22px rgb(31 58 51 / 20%); background-image:linear-gradient(#c23b2e,#c23b2e); background-size:100% 6px; background-repeat:no-repeat; background-position:0 calc(100% - 10px); }
+  .towel h2 { font:600 28px/1.1 Caveat,cursive; } .wheel { display:block; width:100%; margin:10px 0; } .wheel text { font:700 15px "Courier Prime",monospace; text-anchor:middle; dominant-baseline:central; fill:#33302c; } .wheel .in text { fill:#fff; } .wheel .in { transition:transform .25s; transform-origin:0 0; }
+  .towel input[type=range] { padding:0; accent-color:#c23b2e; } .morse { columns:3; column-gap:14px; list-style:none; padding:0; margin-top:10px; font:15px/1.75 "Courier Prime",monospace; } .morse b { display:inline-block; width:1.4em; }
+  @media (max-width:860px) { .kitchen { grid-template-columns:minmax(0,1fr); } .card { padding-inline:20px; } } @media (prefers-reduced-motion:reduce) { .wheel .in { transition:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Grandma's recipe box</h1>
+  <p class="lead">She won the village fair eleven years in a row and never said how. When she moved to the coast she gave you the box with one sentence: "You were always the one who liked puzzles." There are three cards in it, and none of them can simply be read.</p>
+  <div class="kitchen">
+    <div>
+      {% set names = {"jar": ("Card 1", "I turned every letter the same way, like the lid of a jar.", "Which spice goes into the butter?"),
+                      "bowl": ("Card 2", "This time each letter has a turn of its own. The word on the jar says how far, over and over.", "Which fruit do you peel?"),
+                      "oven": ("Card 3", "Tapped on the kitchen table, then held up to a mirror: the first letter is the last.", "What is the secret ingredient?")} %}
+      {% for key, code in cards.items() %}
+      <section class="card">
+        <header><h2 style="font:inherit">{{ names[key][0] }}</h2></header>
+        <p class="code" id="card-{{ key }}">{{ code }}</p>
+        <p class="aside">{{ names[key][1] }}</p>
+        {% if key in room.found %}<p class="good">You read this card.</p>{% else %}
+        <form data-answer="{{ key }}"><label for="a-{{ key }}">{{ names[key][2] }}</label><input id="a-{{ key }}" required autocomplete="off" spellcheck="false"><button>Write it down</button><p class="message" role="status"></p></form>{% endif %}
+      </section>
+      {% endfor %}
+      {% if cards | length < 3 %}<p class="box">{{ 3 - cards | length }} more in the box. The next card comes out when you have read this one.</p>{% endif %}
+    </div>
+    <aside class="towel">
+      <h2>The letter wheel</h2>
+      <svg class="wheel" viewBox="-130 -130 260 260" role="img" aria-label="Two rings of letters"><circle r="126" fill="#f3e3b5"/><circle r="92" fill="#23443c"/><g id="outer"></g><g class="in" id="inner"></g><circle r="58" fill="#fffdf6"/><circle r="6" fill="#c23b2e"/></svg>
+      <label>Turn the inner ring<input id="turn" type="range" min="0" max="25" value="0"></label>
+      <p class="muted" id="pair" role="status"></p>
+      <h2 style="margin-top:24px">Table tapping</h2>
+      <ul class="morse">{% for letter, code in morse.items() %}<li><b>{{ letter }}</b>{{ code }}</li>{% endfor %}</ul>
+      <p class="muted" style="margin-top:8px">A stroke / stands between two words.</p>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", step = 360 / 26;
+  for (const [id, radius] of [["outer", 109], ["inner", 75]]) for (let i = 0; i < 26; i++) {
+    const letter = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    letter.textContent = abc[i]; letter.setAttribute("transform", `rotate(${i * step}) translate(0 ${-radius})`); $(id).append(letter);
+  }
+  $("turn").oninput = () => { const by = +$("turn").value; $("inner").style.transform = `rotate(${-by * step}deg)`; $("pair").textContent = `A on the outer ring stands over ${abc[by]}.`; };
+  $("turn").oninput();
+  // A card that was read lets the next one out of the box.
+  const count = {{ room.found | length }};
+  new MutationObserver(() => { if (document.querySelectorAll("#flags .found").length > count) setTimeout(() => location.reload(), 900); }).observe($("flags"), { subtree: true, childList: true });
+</script>
+{% endblock %}
