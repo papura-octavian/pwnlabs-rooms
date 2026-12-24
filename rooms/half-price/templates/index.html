@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#ffd23f; --surface:#fff; --raised:#fff0b8; --border:#e4b41f; --text:#2a1a3e; --muted:#5d4a55; --accent:#e4345c; --on-accent:#fff; --flag:#2a1a3e; --on-flag:#ffd23f; --danger:#b01c40; --radius:10px; }
+  .page { max-width:1100px; } h1 { font:500 clamp(46px,8.500vw,104px)/.95 Fredoka,sans-serif; letter-spacing:-.02em; max-width:9ch; }
+  .shop { display:grid; grid-template-columns:minmax(0,1.350fr) minmax(300px,1fr); gap:20px 52px; align-items:end; }
+  .stage { position:relative; } .stage svg { width:100%; height:auto; display:block; }
+  .burst { position:absolute; right:0; top:-34px; width:158px; height:158px; display:grid; place-items:center; background:var(--accent); color:#fff; font:500 40px/1 Fredoka,sans-serif; transform:rotate(9deg); clip-path:polygon(50% 0,59% 13%,73% 5%,77% 20%,93% 20%,89% 35%,100% 45%,89% 56%,96% 71%,81% 74%,80% 90%,65% 86%,56% 100%,45% 89%,31% 97%,26% 82%,10% 82%,13% 66%,0 57%,11% 45%,3% 31%,18% 27%,18% 11%,34% 14%); }
+  .till { background:var(--surface); border-radius:22px; padding:26px 28px; align-self:center; }
+  .till dl { display:grid; grid-template-columns:1fr auto; gap:6px 20px; align-items:baseline; } .till dd { font:500 24px/1.2 Fredoka,sans-serif; text-align:right; } .till .price { font-size:46px; } .till dt { font-weight:600; }
+  .ticket { margin:20px 0; padding:14px 16px; border:2px dashed var(--accent); border-radius:12px; display:grid; gap:10px; } .ticket b { font:500 26px/1 Fredoka,sans-serif; letter-spacing:.04em; }
+  .till button { border-radius:22px; } #say { margin-top:12px; min-height:24px; font-weight:600; }
+  @media (max-width:860px) { .shop { grid-template-columns:minmax(0,1fr); } .burst { width:120px; height:120px; font-size:30px; } }
+{% endblock %}
+{% block body %}
+<main class="page shop">
+  <div>
+    <h1>The big soft sofa sale</h1>
+    <div class="stage"><div class="burst" aria-hidden="true">-50%</div>
+      <svg viewBox="0 0 620 300" role="img" aria-label="A wide pink sofa with two cushions and a cat"><ellipse cx="310" cy="278" rx="280" ry="16" fill="#e4b41f"/><path d="M98 256v24M522 256v24" stroke="#2a1a3e" stroke-width="16" stroke-linecap="round"/><rect x="82" y="66" width="456" height="150" rx="44" fill="#e4345c"/><rect x="104" y="150" width="206" height="84" rx="22" fill="#f56c8b"/><rect x="310" y="150" width="206" height="84" rx="22" fill="#f56c8b"/><rect x="36" y="122" width="86" height="140" rx="40" fill="#c4234a"/><rect x="498" y="122" width="86" height="140" rx="40" fill="#c4234a"/><rect x="104" y="222" width="412" height="40" rx="14" fill="#c4234a"/><rect x="136" y="92" width="78" height="70" rx="14" transform="rotate(-10 175 127)" fill="#2f9c95"/><path d="M372 152c-4-42 14-54 40-54 34 0 50 22 50 54z" fill="#2a1a3e"/><path d="m374 112 2-30 18 16 18-16 2 30z" fill="#2a1a3e"/><circle cx="394" cy="112" r="21" fill="#2a1a3e"/><path d="M384 110h6M398 110h6" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M460 146c26 4 34-10 28-30" fill="none" stroke="#2a1a3e" stroke-width="9" stroke-linecap="round"/></svg></div>
+  </div>
+  <section class="till" aria-label="Your order">
+    <dl><dt>One sofa, cat not included</dt><dd class="price" id="price">{{ price }} EUR</dd><dt>In your wallet</dt><dd>{{ wallet }} EUR</dd></dl>
+    <div class="ticket"><b>{{ voucher }}</b><span>Half the price. One voucher for each order, we do check.</span><div><button class="quiet" id="voucher">Use the voucher</button></div></div>
+    <div class="actions"><button id="buy">Buy the sofa</button><button class="quiet" id="reset">Start a new order</button></div>
+    <p id="say" role="status"></p>
+  </section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  function show(order) { $("price").textContent = order.price + " EUR"; if (order.flags) showFlags(order.flags); }
+  function press(id, path, busy, done) {
+    $(id).onclick = async () => {
+      $(id).disabled = true; $("say").className = ""; $("say").textContent = busy;
+      try { const order = await ask(path, {}); show(order); $("say").textContent = done(order); }
+      catch (error) { $("say").textContent = error.message; $("say").className = "bad"; }
+      $(id).disabled = false;
+    };
+  }
+  press("voucher", "/api/voucher", "Asking whether your voucher is still good...", order => `Voucher used. The price is now ${order.price} EUR.`);
+  press("buy", "/api/buy", "Paying...", () => "It is yours. The cat stays with us.");
+  press("reset", "/api/reset", "", () => "New order, new voucher.");
+  ask("/api/order").then(show).catch(() => {});
+</script>
+{% endblock %}

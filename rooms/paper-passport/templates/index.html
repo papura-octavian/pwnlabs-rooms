@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#cbd8d3; --surface:#f8faf5; --raised:#dfe8e2; --border:#93aaa3; --text:#1d2b33; --muted:#4c6064; --accent:#6d1f33; --on-accent:#fff; --flag:#6d1f33; --on-flag:#f7e2b0; }
+  h1 { font:600 40px/1.1 Newsreader,serif; }
+  .booklet { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,8fr); margin-top:26px; border-radius:14px; overflow:hidden; box-shadow:0 16px 32px rgb(29 43 51 / 25%); }
+  .cover { background:#6d1f33; color:#e3c27a; padding:36px 26px; display:grid; justify-items:center; align-content:space-between; gap:22px; text-align:center; font:600 25px/1.2 Newsreader,serif; }
+  .inside { min-width:0; padding:28px 32px; background:var(--surface) repeating-radial-gradient(circle at 96% 12%,transparent 0 9px,rgb(109 31 51 / 9%) 9px 10px); }
+  .inside dl { display:grid; grid-template-columns:110px 1fr; gap:4px 16px; margin-bottom:18px; } .inside dd { font-weight:600; }
+  .mrz { font:15px/1.5 "Courier Prime",monospace; word-break:break-all; background:#fff; border:1px solid var(--border); padding:12px 14px; } .mrz span:nth-child(1) { color:#8a3a10; } .mrz span:nth-child(3) { color:#1f5f56; } .mrz span:nth-child(5) { color:#5b3b8c; }
+  .key span { font-weight:600; } .key .a { color:#8a3a10; } .key .b { color:#1f5f56; } .key .c { color:#5b3b8c; }
+  .posts { margin-top:44px; } .post { padding:0 0 22px; background:var(--surface); border-radius:6px; overflow:hidden; } .bar { height:20px; background:repeating-linear-gradient(115deg,#b3263d 0 34px,#fff 34px 68px); }
+  .velm .bar { background:repeating-linear-gradient(115deg,#1f4f8f 0 34px,#f2c94c 34px 68px); } .post > :not(.bar) { margin-inline:24px; } .post h2 { margin-top:18px; font:600 27px/1.2 Newsreader,serif; } .post form { margin-top:14px; display:grid; gap:12px; } .post textarea { min-height:132px; } .post button { justify-self:start; }
+  @media (max-width:760px) { .booklet { grid-template-columns:minmax(0,1fr); } .cover svg { width:70px; height:70px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Passport office</h1>
+  <p>Your passport is ready. It is one long line of text: anyone can read it, and only this office can stamp it. The border posts check the stamp themselves, with <a href="/key.pem">our public key</a>.</p>
+  <section class="booklet">
+    <div class="cover"><span>Union of the Lower Valleys</span><svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#e3c27a" stroke-width="3" aria-hidden="true"><circle cx="60" cy="60" r="55"/><path d="m14 82 26-38 17 24 13-18 36 34"/><path d="M60 14v14M46 22l28 0M30 96c20-8 40 8 60 0"/></svg><span>Passport</span></div>
+    <div class="inside">
+      <dl><dt>Name</dt><dd>A. Traveller</dd><dt>Status</dt><dd>tourist</dd></dl>
+      {% set parts = passport.split(".") %}
+      <p class="mrz" id="passport"><span>{{ parts[0] }}</span>.<span>{{ parts[1] }}</span>.<span>{{ parts[2] }}</span></p>
+      <p class="key" style="margin:12px 0"><span class="a">What kind of stamp</span>, <span class="b">what it says about you</span>, <span class="c">the stamp</span>. The parts are written in base64url.</p>
+      <div id="copy"></div>
+    </div>
+  </section>
+  <div class="split posts">
+    <section class="post ostra"><div class="bar"></div><h2>Ostra</h2><p>A small post in the hills. They believe what a passport says about itself.</p>
+      <form data-post="ostra"><label>Hand over a passport<textarea required spellcheck="false" autocomplete="off"></textarea></label><button>Cross into Ostra</button><p class="message" role="status"></p></form></section>
+    <section class="post velm"><div class="bar"></div><h2>Velm</h2><p>A new building with new machines. A passport without a stamp goes in the bin. They use our key for every kind of stamp they know.</p>
+      <form data-post="velm"><label>Hand over a passport<textarea required spellcheck="false" autocomplete="off"></textarea></label><button>Cross into Velm</button><p class="message" role="status"></p></form></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("copy").append(copyButton($("passport").textContent.trim(), "the passport"));
+  for (const form of document.querySelectorAll("form[data-post]")) form.onsubmit = async event => {
+    event.preventDefault();
+    const message = form.querySelector(".message"), button = form.querySelector("button");
+    button.disabled = true; message.className = "message"; message.textContent = "The officer looks at it...";
+    try {
+      const answer = await ask("/api/border/" + form.dataset.post, { passport: form.querySelector("textarea").value });
+      message.textContent = answer.message; message.classList.add(answer.passed ? "good" : "bad");
+      if (answer.flags) showFlags(answer.flags);
+    } catch (error) { message.textContent = error.message; message.classList.add("bad"); }
+    button.disabled = false;
+  };
+</script>
+{% endblock %}

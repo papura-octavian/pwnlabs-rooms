@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sally's Shop{% endblock %}</title>
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  /* The shop has its own colours, the same as Sally's Shop Advanced; the controls and the flag bar are shared. */
+  :root {
+    color-scheme:light;
+    --bg:#e8ece4; --surface:#f6f8f3; --raised:#dbe2d6; --border:#c0cabb; --text:#1e2b24; --muted:#55625a;
+    --accent:#3f5e4c; --on-accent:#fff; --flag:#2c6a47; --on-flag:#fff; --danger:#a2382b; --wood:#a8794a;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  }
+  body { font-size:16px; }
+  h1, h2, .wordmark { font-family:var(--serif); letter-spacing:-.01em; }
+  h1 { font-size:clamp(32px,4.6vw,48px); line-height:1.12; } h2 { font-size:22px; }
+  .top { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; width:100%; max-width:1160px; margin:0 auto; padding:22px 28px 0; }
+  .wordmark { margin-right:auto; font-size:25px; font-weight:600; color:var(--text); text-decoration:none; }
+  .top a:not(.wordmark) { color:var(--text); }
+  @media (max-width:900px) { .top { padding:18px 18px 0; } }
+  svg { display:block; }
+  input { font:16px/1.5 var(--sans); background:#fff; }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="/">Sally's Shop</a>
+  {% if staff %}<a href="/staff">Staff area</a><a href="/logout">Sign out</a>{% else %}<a href="/login">Staff login</a>{% endif %}
+</header>
+<main class="page">{% block body %}{% endblock %}</main>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="main"><dt>Staff only</dt><dd>Get into the staff area.</dd></div>
+</dl>
+<script src="/static/room.js"></script>
+{% if flag %}<script>showFlags({ main: {{ flag|tojson }} });</script>{% endif %}
+</body>
+</html>

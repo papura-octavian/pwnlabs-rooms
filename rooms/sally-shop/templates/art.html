@@ -1,0 +1,30 @@
+{% macro art(kind, c) -%}
+{% if kind == 'soap' %}
+<svg viewBox="8 10 104 86" aria-hidden="true">
+  <rect x="14" y="40" width="92" height="56" rx="20" fill="{{ c[1] }}"/>
+  <rect x="14" y="32" width="92" height="54" rx="20" fill="{{ c[0] }}"/>
+  <rect x="22" y="38" width="76" height="40" rx="15" fill="none" stroke="{{ c[1] }}" stroke-width="2.5"/>
+  <text x="60" y="66" text-anchor="middle" font-family="Georgia, serif" font-size="20"
+        font-style="italic" fill="{{ c[1] }}">Sally</text>
+  <circle cx="34" cy="26" r="5" fill="#fff" opacity=".7"/>
+  <circle cx="44" cy="18" r="3" fill="#fff" opacity=".6"/>
+</svg>
+{% else %}
+<svg viewBox="16 4 88 136" aria-hidden="true">
+  <g class="flame">
+    <path d="M60 8 C70 22 70 32 60 36 C50 32 50 22 60 8 Z" fill="#F2B544"/>
+    <path d="M60 18 C65 26 65 31 60 34 C55 31 55 26 60 18 Z" fill="#FFF3CF"/>
+  </g>
+  <line x1="60" y1="35" x2="60" y2="47" stroke="#1E2B24" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="22" y="44" width="76" height="94" rx="12"
+        fill="#FFFFFF" opacity=".55"/>
+  <rect x="27" y="56" width="66" height="78" rx="8" fill="{{ c[0] }}"/>
+  <rect x="27" y="56" width="66" height="9" rx="4" fill="{{ c[1] }}"/>
+  <rect x="22" y="44" width="76" height="94" rx="12" fill="none" stroke="#1E2B24" stroke-width="2.5"/>
+  <rect x="34" y="82" width="52" height="34" rx="4" fill="#F6F8F3"/>
+  <line x1="42" y1="94" x2="78" y2="94" stroke="#1E2B24" stroke-width="2"/>
+  <line x1="46" y1="103" x2="74" y2="103" stroke="#5F6C64" stroke-width="1.5"/>
+  <rect x="30" y="50" width="8" height="80" rx="4" fill="#fff" opacity=".35"/>
+</svg>
+{% endif %}
+{%- endmacro %}

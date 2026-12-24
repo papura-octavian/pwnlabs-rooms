@@ -1,0 +1,19 @@
+{
+  "slug": "ticket-1042",
+  "title": "Ticket 1042",
+  "description": "You left your touring bike at Spoke & Son for a flat tyre. They gave every repair a numbered job card and told you to keep the address of yours: you can look at it any time.\n\nYour card is number 1042. The shop keeps old cards around too.",
+  "category": "Web",
+  "topic": "Access control",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "manager",
+      "title": "Not your bike",
+      "hint": "Your card is reached by its number in the address. What happens if you change the number?"
+    }
+  ]
+}

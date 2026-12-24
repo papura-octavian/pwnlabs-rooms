@@ -1,0 +1,18 @@
+{
+  "slug": "print-queue",
+  "title": "Print Queue",
+  "description": "The Kestrel 4100 on the third floor has a little web panel. Type a file name, press Count, and it tells you how many lines and bytes the document has.\n\nThere is a locked tray with one document in it, printed only when its owner stands at the machine and types a PIN.",
+  "category": "Web",
+  "topic": "Command injection",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "tray",
+      "title": "The locked tray",
+      "hint": "The panel counts your file by running a real shell command with the name you typed. What else can you put in that name?"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "slug": "guestbook",
+  "title": "Guestbook",
+  "description": "Skerry Light is a guest house on a rock in the sea: six rooms, one lamp, no television. Before you leave, you sign the book in the hall.\n\nThe keeper reads every new entry in their own browser, the moment it is written. Keepers can open one page that guests cannot.",
+  "category": "Web",
+  "topic": "XSS",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 171,
+  "flags": [
+    {
+      "key": "keeper",
+      "title": "The keeper's note",
+      "hint": "You cannot open the keeper's page. But the keeper's browser can, and it reads whatever you sign into the book."
+    }
+  ],
+  "companions": [
+    {
+      "name": "reader",
+      "image": "pwnlabs/page-reader:latest",
+      "memoryMb": 384
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#dfe3e6; --surface:#fff; --raised:#eceff1; --border:#c2c9ce; --text:#1d2429; --muted:#586269; --accent:#c8501e; --on-accent:#fff; --flag:#1f6b43; --on-flag:#fff; --danger:#a5311b; }
+  .page { display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px 72px; align-items:start; padding-top:0; }
+  .lanyard { width:26px; height:120px; margin:0 auto -14px; background:repeating-linear-gradient(135deg,var(--accent) 0 9px,#a9400f 9px 18px); clip-path:polygon(0 0,100% 0,72% 100%,28% 100%); }
+  .badge { position:relative; padding:44px 24px 22px; border-radius:14px; background:var(--surface); box-shadow:0 14px 30px rgb(29 36 41 / 18%); transform:rotate(-1.2deg); }
+  .badge::before { content:""; position:absolute; top:14px; left:50%; width:58px; height:11px; margin-left:-29px; border-radius:6px; background:var(--bg); box-shadow:inset 0 1px 2px rgb(0 0 0 / 25%); }
+  .badge b { display:block; font:600 34px/1.05 "Barlow Condensed",sans-serif; overflow-wrap:anywhere; }
+  .badge .access { margin:16px -24px -22px; padding:12px 24px; border-radius:0 0 14px 14px; background:var(--accent); color:var(--on-accent); font:600 24px/1.2 "Barlow Condensed",sans-serif; overflow-wrap:anywhere; }
+  .badge .staff { background:#1f6b43; }
+  .desk { padding-top:52px; }
+  h1 { font:600 44px/1.05 "Barlow Condensed",sans-serif; }
+  .board { margin-top:26px; padding:10px 26px; border:10px solid #2c3338; border-radius:4px; background:repeating-linear-gradient(#20272b 0 7px,#1b2125 7px 9px); color:#f3f5f6; list-style:none; }
+  .board li { max-width:none; border-bottom:1px solid rgb(255 255 255 / 9%); } .board li:last-child { border:0; }
+  .board a { display:grid; grid-template-columns:52px 1fr auto; gap:14px; align-items:baseline; padding:13px 0; color:inherit; text-decoration:none; font:500 25px/1.1 "Barlow Condensed",sans-serif; letter-spacing:.03em; }
+  .board a:hover .name { text-decoration:underline; } .board small { color:#aab4ba; font:15px var(--sans); letter-spacing:0; }
+  .board :focus-visible { outline-color:#fff; }
+  .note { margin-top:22px; padding:16px 20px; border-left:5px solid var(--accent); background:var(--surface); } .note.no { border-color:var(--danger); }
+  .small { margin-top:22px; color:var(--muted); font-size:14px; }
+  @media (max-width:900px) { .page { grid-template-columns:minmax(0,1fr); padding-top:0; } .badge { max-width:300px; margin:auto; } .desk { padding-top:8px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <aside>
+    <div class="lanyard" aria-hidden="true"></div>
+    <div class="badge"><span class="muted">Norrland Tower</span><b>{{ badge.name }}</b><div class="access {{ 'staff' if badge.access == 'staff' }}">{{ badge.access }}</div></div>
+  </aside>
+  <div class="desk">
+    <h1>Welcome to Norrland Tower</h1>
+    <p>Nobody sits at the front desk any more. The kiosk printed you a badge, and every door reads it when you come close.</p>
+    {% if inside %}
+    <div class="note {{ 'no' if not inside[1] }}" role="status">
+      <strong>{{ inside[0] }}</strong>
+      <p>{{ inside[1] or "The light stays red. This door is for " ~ inside[2] ~ ", and that is not what your badge says." }}</p>
+    </div>
+    {% endif %}
+    <ul class="board" aria-label="Doors">
+      {% for key, (title, floor, needed, _) in doors.items() %}<li><a href="/door/{{ key }}"><span>{{ floor }}</span><span class="name">{{ title }}</span><small>{{ "open to visitors" if needed == "visitor" else needed }}</small></a></li>{% endfor %}
+    </ul>
+    <p class="small">The kiosk keeps no list of visitors. Your browser carries the badge for it, from page to page.</p>
+  </div>
+</main>
+{% endblock %}

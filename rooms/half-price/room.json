@@ -1,0 +1,19 @@
+{
+  "slug": "half-price",
+  "title": "Half Price",
+  "description": "A furniture shop has one sofa left and a voucher, SOFT50, that takes half off. The sofa costs 1600; you have 260.\n\nHalf of 1600 is still more than you have. But the voucher check and the crossing-out do not happen at the same instant.",
+  "category": "Web",
+  "topic": "Race conditions",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "sofa",
+      "title": "Delivered",
+      "hint": "One voucher per order, the shop says. It checks whether the voucher was used, waits, then marks it used. What if many requests arrive in that gap?"
+    }
+  ]
+}

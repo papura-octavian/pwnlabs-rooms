@@ -1,0 +1,19 @@
+{
+  "slug": "two-front-doors",
+  "title": "Two Front Doors",
+  "description": "The Hotel Meridian has a doorman who takes every guest's message and passes it to the house through one speaking tube, one guest after another. The doorman refuses one request: nobody may ask for the cellar.\n\nThe doorman and the house do not measure a message the same way.",
+  "category": "Web",
+  "topic": "Request smuggling",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 39,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "cellar",
+      "title": "The cellar",
+      "hint": "The doorman counts a message by its stated length; the house reads it piece by piece until told to stop. Smuggle a second request past the doorman inside the first."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block more %}
+  .bill h1 { font-size:clamp(64px,13.5vw,178px); line-height:.94; letter-spacing:-.025em; margin-left:-.04em; }
+  .bill { display:grid; gap:20px; } .bill .row { display:flex; flex-wrap:wrap; gap:12px 60px; border-top:6px solid; padding-top:14px; }
+  .bill .row p:first-child { font:500 24px/1.25 Oswald,sans-serif; max-width:22ch; }
+  .season { margin-top:72px; } .season ol { list-style:none; padding:0; margin-top:14px; border-bottom:2px solid; }
+  .season li { max-width:none; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,6fr); gap:6px 28px; align-items:baseline; padding:16px 0; border-top:2px solid; } .season h2 { font-size:32px; }
+  .visit { margin-top:60px; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:26px 48px; }
+  @media (max-width:760px) { .season li { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block stage %}
+<main class="page">
+  <section class="bill">
+    <h1>The<br>Under&shy;study</h1>
+    <div class="row"><p>Everyone knows her lines except the person who has to say them.</p><p>Until 17 January, every night but Monday, at half past seven.<br>Seats from 12 EUR at the door.</p></div>
+  </section>
+  <section class="season" id="season">
+    <h2>This winter</h2>
+    <ol>{% for title, when, text in plays %}<li><h2>{{ title }}</h2><span>{{ when }}</span><p>{{ text }}</p></li>{% endfor %}</ol>
+  </section>
+  <section class="visit" id="visit">
+    <div><h2>Where</h2><p>4 Tanner's Yard, behind the fish market. The door with the lamp.</p></div>
+    <div><h2>Late?</h2><p>We let you in at the first blackout. Take off your shoes, the floor creaks.</p></div>
+    <div><h2>Search engines</h2><p>We ask them politely to skip the rooms that are not for the public.</p></div>
+  </section>
+</main>
+{% endblock %}

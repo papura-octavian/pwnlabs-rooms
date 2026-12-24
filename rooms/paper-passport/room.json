@@ -1,0 +1,24 @@
+{
+  "slug": "paper-passport",
+  "title": "Paper Passport",
+  "description": "The Union of the Lower Valleys issues passports as one long line of signed text. Anyone can read it; only the passport office can stamp it. Today both border posts are open only to diplomats.\n\nYour passport says you are a tourist. Get through both borders as a diplomat.",
+  "category": "Web",
+  "topic": "JWT",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 42,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "ostra",
+      "title": "Across the Ostra border",
+      "hint": "A small post that believes what a passport says about itself, including what kind of stamp it carries."
+    },
+    {
+      "key": "velm",
+      "title": "Across the Velm border",
+      "hint": "A strict post that uses the office's key for every kind of stamp it knows. The public key is public."
+    }
+  ]
+}

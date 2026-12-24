@@ -1,0 +1,23 @@
+{
+  "slug": "back-room",
+  "title": "Back Room",
+  "description": "The Marlow Theatre has a small website: this winter's season, how to find the door, when to turn up if you are late.\n\nThe cast also uses it. Those pages are not meant for the public, but nothing stops you from reading them.",
+  "category": "Web",
+  "topic": "Hidden pages",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 37,
+  "flags": [
+    {
+      "key": "list",
+      "title": "Not on the bill",
+      "hint": "The site politely asks search engines to skip some pages. That list is public."
+    },
+    {
+      "key": "copy",
+      "title": "The old copy",
+      "hint": "When a page is tidied up, the version before it is sometimes left right next to it, under a slightly different name."
+    }
+  ]
+}

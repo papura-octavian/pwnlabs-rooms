@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block title %}{{ "Job " ~ number if number else "No such job" }} - Spoke & Son{% endblock %}
+{% block style %}
+  :root { color-scheme:light; --bg:#8fa7ad; --surface:#fdfdf8; --raised:#e7ecec; --border:#23467c; --text:#1f2a35; --muted:#33474d; --accent:#23467c; --on-accent:#fff; --ink:#23467c; --flag:#23467c; --on-flag:#fff; }
+  .page { max-width:760px; padding-top:44px; }
+  .sign { display:flex; align-items:center; gap:16px; margin-bottom:26px; } .sign svg { flex:none; } .sign h1 { font:500 32px/1.1 Oswald,sans-serif; } .sign p { margin:2px 0 0; }
+  .card { position:relative; padding:34px 40px 44px; background:var(--surface); color:var(--ink); font-family:"Courier Prime",monospace; font-size:17px; box-shadow:0 2px 0 #cfd6d4,0 16px 28px rgb(31 42 53 / 22%); }
+  .card::after { content:""; position:absolute; left:0; right:0; bottom:-9px; height:10px; background:radial-gradient(circle at 8px 10px,transparent 6px,var(--surface) 6.5px) 0 0/16px 10px; transform:scaleY(-1); }
+  .card header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; padding-bottom:14px; border-bottom:2px solid; }
+  .card header span { font-weight:700; font-size:22px; } .no { color:#b3261e; font-size:34px !important; line-height:1; letter-spacing:.06em; }
+  .card dl { display:grid; grid-template-columns:130px 1fr; } .card dt, .card dd { padding:12px 0 6px; border-bottom:1px solid rgb(35 70 124 / 35%); } .card dd { color:var(--text); font-weight:700; }
+  .secret { margin-top:20px; padding:12px 14px; border:2px dashed; font-weight:700; font-size:15px; overflow-wrap:anywhere; }
+  @media (max-width:560px) { .card { padding:24px 20px 34px; } .card dl { grid-template-columns:minmax(0,1fr); } .card dt { border:0; padding-bottom:0; } .card dd { padding-top:0; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="sign">
+    <svg width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="#1f2a35" stroke-width="3" aria-hidden="true"><circle cx="29" cy="29" r="26"/><circle cx="29" cy="29" r="4"/><path d="M29 3v22M29 33v22M3 29h22M33 29h22M10.6 10.6l15.6 15.6M31.8 31.8l15.6 15.6M47.4 10.6 31.8 26.2M26.2 31.8 10.6 47.4" stroke-width="1.6"/></svg>
+    <div><h1>Spoke &amp; Son</h1><p>Bicycle repairs since 1974. Keep the address of your job card, you can look at it any time.</p></div>
+  </div>
+  <article class="card">
+  {% if card %}
+    <header><span>Job card</span><span class="no">{{ number }}</span></header>
+    <dl><dt>Customer</dt><dd>{{ card.name }}</dd><dt>Bicycle</dt><dd>{{ card.bike }}</dd><dt>Problem</dt><dd>{{ card.problem }}</dd><dt>Our note</dt><dd>{{ card.note }}</dd></dl>
+    {% if secret %}<p class="secret">{{ secret }}</p>{% endif %}
+  {% else %}
+    <header><span>No such job</span></header><p style="margin-top:16px">We have no card with this number. <a href="/">Back to yours</a></p>
+  {% endif %}
+  </article>
+</main>
+{% endblock %}

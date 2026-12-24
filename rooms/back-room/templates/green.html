@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block more %} h1 { font-size:clamp(44px,8vw,96px); line-height:1; } .sheet { margin-top:26px; padding:28px 32px; max-width:720px; background:var(--surface); } .sheet p + p { margin-top:12px; } {% endblock %}
+{% block stage %}
+<main class="page">
+  <h1>{{ heading }}</h1>
+  <div class="sheet">
+  {% if rota %}
+    <p>Stage door, lights, bar: ask Petra. We do not write names on the site any more.</p>
+    <!-- Ivo: tidied up. What it looked like before is still next to it, as rota.html.bak, take it down when you have a minute -->
+    <p>If you swap a shift, tell the others.</p>
+  {% elif private %}
+    <p>For the cast and crew. You found it, so you are probably one of us.</p>
+    <p>Kettle: do not use socket 3. Costumes back on the rail by eleven. This week's list: <a href="/green-room/rota.html">rota</a>.</p>
+  {% else %}
+    <p>There is nothing to see here tonight. <a href="/">Back to the front of the house</a></p>
+  {% endif %}
+  </div>
+</main>
+{% endblock %}

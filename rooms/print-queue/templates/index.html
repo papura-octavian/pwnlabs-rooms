@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#b9c0c4; --surface:#e9ebea; --raised:#dadedd; --border:#98a1a5; --text:#24292b; --muted:#566065; --accent:#1b6b52; --on-accent:#fff; --flag:#1b6b52; --on-flag:#fff; }
+  .page { max-width:980px; }
+  .machine { border-radius:16px 16px 6px 6px; background:linear-gradient(#f1f2f0,#d9dcda); box-shadow:inset 0 0 0 1px #fff,0 1px 0 #7f888c,0 20px 34px rgb(36 41 43 / 28%); }
+  .panel { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:28px; padding:28px 32px 30px; }
+  .lcd { padding:16px 20px; min-height:190px; border-radius:6px; background:#9fb58c; color:#1e2b18; box-shadow:inset 0 3px 9px rgb(0 0 0 / 42%); font:22px/1.25 VT323,monospace; }
+  .lcd pre { font:inherit; } .lcd h1 { font:inherit; border-bottom:2px dotted; padding-bottom:4px; margin-bottom:8px; }
+  .keys { display:grid; gap:12px; align-content:start; } .keys label { font-size:14px; } .keys input { margin-top:6px; background:#fff; }
+  .lights { display:flex; gap:18px; font-size:13px; } .lights span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:#2fa36f; } .lights .off::before { background:#8a9397; } .lights .paper::before { background:#d7902a; }
+  .slot { height:22px; margin:0 32px; border-radius:4px 4px 0 0; background:linear-gradient(#15191a,#3b4346); }
+  .paper { margin:-9px 62px 0; padding:34px 40px 30px; background:#fff; box-shadow:0 14px 26px rgb(36 41 43 / 22%); font-family:"Courier Prime",monospace; }
+  .paper h2 { font:700 18px/1.3 "Courier Prime",monospace; } .paper table { margin-top:12px; } .paper td, .paper th { border-bottom:1px dotted #98a1a5; font-size:15px; } .paper p { margin-top:16px; }
+  .brand { padding:18px 32px 0; font:600 23px/1 "Barlow Condensed",sans-serif; color:#48545a; }
+  @media (max-width:800px) { .panel { grid-template-columns:minmax(0,1fr); padding:20px; } .paper { margin-inline:20px; padding:28px 20px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="machine">
+    <div class="brand">Kestrel 4100, third floor</div>
+    <div class="panel">
+      <div class="lcd" role="status">
+        <h1>{{ "Count: " ~ name if name else "Ready" }}</h1>
+        <pre>{{ output if output else "3 documents wait.\nLines and bytes of a file:\ntype its name, press Count." }}</pre>
+      </div>
+      <form class="keys" method="post" action="/">
+        <label>File name<input name="file" value="{{ name }}" maxlength="200" autocomplete="off" spellcheck="false" placeholder="minutes.txt"></label>
+        <div class="actions"><button>Count</button><a class="button quiet" href="/">Cancel</a></div>
+        <div class="lights"><span>Ready</span><span class="paper">Paper low</span><span class="off">Jam</span></div>
+      </form>
+    </div>
+    <div class="slot" aria-hidden="true"></div>
+  </div>
+  <section class="paper">
+    <h2>Queue</h2>
+    <table><tr><th>Document</th><th>Bytes</th></tr>{% for job, size in jobs %}<tr><td>{{ job }}</td><td>{{ size }}</td></tr>{% endfor %}</table>
+    <p>Locked tray (/tmp/locked): 1 document. It is printed only when its owner stands here and types a PIN.</p>
+  </section>
+</main>
+{% endblock %}

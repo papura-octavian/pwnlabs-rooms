@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#1f2747; --surface:#2a3460; --raised:#364278; --border:#4a5794; --text:#eef0fb; --muted:#b3bbe0; --accent:#f0b35a; --on-accent:#1f2747; --flag:#f0b35a; --on-flag:#1f2747; }
+  .page { max-width:1080px; padding-top:30px; }
+  .street { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-bottom:12px solid #121831; background:linear-gradient(#1f2747,#2c3768); }
+  .door { display:grid; justify-items:center; align-content:end; gap:18px; padding:26px 16px 0; } .door h2 { font:600 27px/1.1 Newsreader,serif; text-align:center; } .door p { text-align:center; font-size:14px; color:var(--muted); max-width:34ch; }
+  .door svg { width:min(100%,230px); height:auto; display:block; }
+  h1 { font:600 clamp(36px,5.500vw,60px)/1.050 Newsreader,serif; } .lead { margin:10px 0 26px; font-size:17px; }
+  .books { margin-top:34px; } .book h3 { font:600 20px/1.3 Newsreader,serif; } .book ol { list-style:none; padding:0; margin-top:8px; border-top:1px solid var(--border); } .book li { max-width:none; padding:7px 0; border-bottom:1px solid var(--border); font:13px/1.5 var(--mono); overflow-wrap:anywhere; } .book small { display:block; font:13px/1.5 var(--sans); color:var(--muted); }
+  .note { margin-top:40px; display:grid; gap:12px; max-width:560px; } .note button { justify-self:start; }
+  @media (max-width:560px) { .door p { display:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>A house with two front doors</h1>
+  <p class="lead">Every guest of the Hotel Meridian speaks to the doorman. He passes the words on to the house, through one speaking tube, one guest after the other. There is one place he never lets anyone ask for: <span class="mono">/cellar</span>.</p>
+  <div class="street">
+    <section class="door"><h2>The doorman</h2><p>Reads how long a message is, counts the letters, passes it on.</p>
+      <svg viewBox="0 0 230 250" aria-hidden="true"><path d="M20 250V96a95 95 0 0 1 190 0v154z" fill="#121831"/><path d="M36 250V98a79 79 0 0 1 158 0v152z" fill="#a33b45"/><path d="M115 20v230" stroke="#121831" stroke-width="4"/><path d="M52 140h44v92H52zM134 140h44v92h-44z" fill="none" stroke="#7d2a33" stroke-width="5"/><path d="M42 98a73 73 0 0 1 146 0z" fill="#f0b35a"/><path d="M115 25v73M62 47l53 51M168 47l-53 51" stroke="#a33b45" stroke-width="4"/><circle cx="104" cy="186" r="5" fill="#f0b35a"/><circle cx="126" cy="186" r="5" fill="#f0b35a"/></svg></section>
+    <section class="door"><h2>The house</h2><p>Listens piece by piece, until somebody says that there are no more pieces.</p>
+      <svg viewBox="0 0 230 250" aria-hidden="true"><path d="M28 250V34h174v216z" fill="#121831"/><path d="M44 250V50h142v200z" fill="#2f7a74"/><path d="M60 68h110v66H60z" fill="#f0b35a"/><path d="M115 68v66M60 101h110" stroke="#2f7a74" stroke-width="5"/><path d="M60 152h110v78H60z" fill="none" stroke="#205853" stroke-width="5"/><circle cx="172" cy="146" r="6" fill="#f0b35a"/></svg></section>
+  </div>
+  <div class="split books">
+    <section class="book"><h3>What the doorman heard</h3><ol>{% for line, size in log.doorman | reverse %}<li>{{ line }}<small>{{ size }}</small></li>{% endfor %}</ol></section>
+    <section class="book"><h3>What the house heard</h3><ol>{% for line, size in log.house | reverse %}<li>{{ line }}<small>{{ size }}</small></li>{% endfor %}</ol></section>
+  </div>
+  <form class="note" method="post" action="/"><label>A message for the house<textarea name="message" rows="3"></textarea></label><button>Give it to the doorman</button><p class="muted">This form is always honest: your browser writes the request and measures the message itself, so both of them hear the same. The doorman also listens to any program that opens a connection to this address and writes a request of its own, letter by letter, for example from Kali.</p>{% if thanks %}<p class="good" role="status">The house got your message. Above you see how each of them measured it.</p>{% endif %}</form>
+</main>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "slug": "visitor-badge",
+  "title": "Visitor Badge",
+  "description": "You are visiting Norrland Tower for the afternoon. A kiosk in the lobby printed you a badge, and every door in the building reads it when you walk up to it.\n\nMost doors open for anyone. One does not. Get into the archive on the fourth floor.",
+  "category": "Web",
+  "topic": "Cookies",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 39,
+  "flags": [
+    {
+      "key": "archive",
+      "title": "Staff only",
+      "hint": "The door checks what your badge says, not who printed it. Where does the badge actually live?"
+    }
+  ]
+}

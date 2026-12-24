@@ -1,0 +1,23 @@
+{
+  "slug": "lost-luggage",
+  "title": "Lost Luggage",
+  "description": "The lost luggage counter at the airport has four bags nobody collected tonight. Each has a paper tag you can download by name.\n\nThe counter staff keep their own notes in a back office, and the valuables are now in a separate vault.",
+  "category": "Web",
+  "topic": "Path traversal",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "flags": [
+    {
+      "key": "office",
+      "title": "The back office",
+      "hint": "The download takes a file name. The tags sit in one folder; the office notes sit right next to it."
+    },
+    {
+      "key": "vault",
+      "title": "The vault",
+      "hint": "After a complaint, the vault copy strips `../` from the name. It strips it once."
+    }
+  ]
+}

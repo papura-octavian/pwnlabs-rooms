@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel Duel</title>
+<link rel="stylesheet" href="/static/vendor/codemirror.css">
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  body { height:100vh; }
+  header { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:20px; align-items:center; padding:12px 22px; }
+  .player { display:flex; gap:14px; align-items:baseline; min-width:0; } .player:last-child { justify-content:flex-end; }
+  .player b { font-size:32px; line-height:1; font-variant-numeric:tabular-nums; }
+  .player span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  .clock { text-align:center; } .clock strong { display:block; font:600 22px/1.2 var(--mono); }
+  h2 { font-size:15px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(400px,42%); border-top:1px solid var(--border); }
+  .work { min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto minmax(80px,18%); border-right:1px solid var(--border); background:var(--surface); }
+  .work > h2 { padding:10px 13px; border-bottom:1px solid var(--border); }
+  .work .editor { border:0; border-radius:0; min-height:0; }
+  .work .CodeMirror { flex:1; height:auto; min-height:0; }
+  .work .actions { padding:9px 13px; border-top:1px solid var(--border); }
+  .output { border-top:1px solid var(--border); padding:9px 13px; overflow:auto; }
+  .output h2 { font-size:13px; color:var(--muted); font-weight:400; }
+  aside { overflow:auto; padding:14px 22px 32px; }
+  aside section + section { margin-top:24px; }
+  aside p { font-size:14px; }
+  .address { display:flex; gap:10px; align-items:center; margin:6px 0 12px; } .address code { overflow-wrap:anywhere; }
+  .send { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; }
+  .send input, .send select, .claim input { min-width:0; font:13px var(--mono); padding:7px 9px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg); color:var(--text); }
+  .send .form { grid-column:1 / -1; }
+  #answer { max-height:200px; overflow:auto; margin-top:10px; padding:9px 11px; border:1px solid var(--border); border-radius:var(--radius); }
+  .claim { display:flex; gap:8px; margin-top:8px; } .claim input { flex:1; }
+  .list { list-style:none; padding:0; margin-top:8px; } .list li { max-width:none; padding:5px 0; border-top:1px solid var(--border); font:13px/1.5 var(--mono); overflow-wrap:anywhere; }
+  .events li { font-family:var(--sans); }
+  @media (max-width:950px) { body { height:auto; } main { display:block; } .work { display:block; border-right:0; } .work .CodeMirror { height:60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="player"><b id="mine">0</b><span>{{ me }} (you)</span></div>
+  <div class="clock"><strong id="clock">--:--</strong><span id="phase" class="muted" role="status">Starting</span></div>
+  <div class="player"><span>{{ rival }}</span><b id="theirs">0</b></div>
+</header>
+<main>
+  <div class="work">
+    <h2>Your website</h2>
+    <textarea id="code" aria-label="Source code of app.py">{{ code }}</textarea>
+    <div class="actions">
+      <button id="deploy">Deploy</button>
+      <button id="reset" class="quiet">Load the original</button>
+      <span id="message" class="muted" role="status"></span>
+    </div>
+    <div class="output"><h2>Output of app.py</h2><pre id="output"></pre></div>
+  </div>
+  <aside>
+    <section>
+      <h2>The website of {{ rival }}</h2>
+      <p class="muted">Every 30 seconds new parcels arrive on both websites. Each round, stealing the pickup code of the newest parcel gives you a point. It is noticed by itself when the code is in an answer. Use this address with your own tools, or the form.</p>
+      <div class="address"><code id="address"></code></div>
+      <form class="send" id="send">
+        <select id="method" aria-label="Method"><option>GET</option><option>POST</option></select>
+        <input id="path" aria-label="Path" value="/parcels" spellcheck="false" autocomplete="off">
+        <button>Send</button>
+        <input id="form" class="form" aria-label="Form data" placeholder="username=anna&amp;password=secret" spellcheck="false" autocomplete="off" hidden>
+      </form>
+      <pre id="answer" hidden tabindex="0"></pre>
+      <details>
+        <summary>I found a code that was not in an answer</summary>
+        <form class="claim" id="claim"><input id="stolen" aria-label="Pickup code" placeholder="PIN-..." autocomplete="off"><button class="quiet">Claim it</button></form>
+      </details>
+      <p id="attackMessage" role="status"></p>
+    </section>
+    <section>
+      <h2>Requests to your website</h2>
+      <p class="muted" id="myState"></p>
+      <ul class="list" id="requests"><li>{{ rival }} sent nothing yet.</li></ul>
+    </section>
+    <section>
+      <h2>Points</h2>
+      <p class="muted">The first to {{ to_win }} wins. A website that does not work for its visitors gives a point to the other side.</p>
+      <ul class="list events" id="events"></ul>
+    </section>
+  </aside>
+</main>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="rob"><dt>First robbery</dt><dd>Steal one pickup code.</dd></div>
+  <div data-flag="win"><dt>Winner</dt><dd>Have more points when the duel ends.</dd></div>
+</dl>
+<script src="/static/vendor/codemirror.js"></script>
+<script src="/static/room.js"></script>
+<script src="/static/editor.js"></script>
+<script>
+function say(text, className = "muted") { $("message").className = className; $("message").textContent = text; }
+
+const editor = codeEditor($("code"), {
+  file: "app.py", mode: "python", run: deploy, runLabel: "deploy",
+  check: async code => (await ask("/api/check", { code })).problems,
+  onPasteRefused: () => say("Nothing can be pasted from outside. Write the repair yourself.", "error"),
+});
+const NOISE = /"(GET|POST) .* HTTP|^ \* (Serving|Debug|Running)|development server|Press CTRL\+C/;
+const PHASES = { starting: "The websites are starting", prepare: "until the attacks begin", fight: "left" };
+let endsAt = 0, phase = "starting", pausedWith = null;
+const shown = {};
+
+// Only what changed is drawn again, so text on the page can be selected.
+function draw(id, value, make) {
+  const key = JSON.stringify(value);
+  if (shown[id] === key) return;
+  shown[id] = key;
+  $(id).replaceChildren(...make(value));
+}
+
+function requestLine(r) {
+  const line = el("li", r.stole ? "bad" : "", r.text + (r.body ? "  " + r.body : ""));
+  line.append(el("span", r.stole ? "" : "muted", `  ${r.status ?? "no answer"}${r.stole ? ", stole the code" : ""}`));
+  return line;
+}
+
+async function refresh() {
+  let state;
+  try { state = await ask("/api/state"); } catch (error) { say(error.message, "error"); return; }
+  phase = state.phase;
+  endsAt = Date.now() + state.secondsLeft * 1000;
+  pausedWith = state.paused ? state.secondsLeft : null;
+  $("mine").textContent = state.me.points;
+  $("theirs").textContent = state.rival.points;
+  $("phase").textContent = phase === "over" ? (state.won === null ? "A draw" : state.won ? "You won" : "You lost") : state.paused ? "Paused by your teacher" : PHASES[phase];
+  showFlags(state.flags);
+  $("myState").className = state.me.problem ? "bad" : state.me.warning ? "warn" : "muted";
+  $("myState").textContent = state.me.problem ? `Your website does not work: ${state.me.problem}` : state.me.warning ? `It fails for ${state.me.warning}` : "Your website works.";
+  if (state.requests.length) draw("requests", state.requests, list => list.map(requestLine));
+  draw("events", state.events, list => list.map(e => el("li", "", `${e.to}: ${e.reason}`)));
+  const output = state.output.map(line => line.replace(/\x1b\[[\d;]*m/g, "")).filter(line => !NOISE.test(line)).join("\n") || "Running. Errors appear here.";
+  if (shown.output !== output) { $("output").textContent = shown.output = output; $("output").parentElement.scrollTop = 1e6; }
+}
+
+async function deploy() {
+  if ($("deploy").disabled) return;
+  $("deploy").disabled = true; say("Deploying...");
+  try {
+    const result = await ask("/api/deploy", { code: editor.getValue() }, 60);
+    editor.markSaved();
+    if (!result.running) say("app.py stopped. The reason is in its output, below.", "error");
+    else if (result.problem) say("Deployed, but it fails for visitors.", "error");
+    else say("Deployed. It works for visitors.");
+  } catch (error) { say(error.message, "error"); }
+  $("deploy").disabled = false;
+  refresh();
+}
+
+$("deploy").onclick = deploy;
+$("reset").onclick = async () => {
+  try { editor.setValue((await ask("/api/original")).code); say("This is the original. Ctrl+Z brings your version back."); }
+  catch (error) { say(error.message, "error"); }
+};
+
+$("address").textContent = location.origin + "/rival/";
+$("address").after(copyButton(location.origin + "/rival/", "the address"));
+$("method").onchange = () => { $("form").hidden = $("method").value !== "POST"; };
+$("send").onsubmit = async event => {
+  event.preventDefault();
+  const post = $("method").value === "POST";
+  const path = "/rival/" + $("path").value.trim().replace(/^\//, "");
+  $("answer").hidden = false;
+  $("answer").textContent = "Waiting for an answer...";
+  try {
+    const response = await fetch(path, {
+      method: $("method").value, signal: AbortSignal.timeout(15000),
+      ...(post ? { body: $("form").value, headers: { "Content-Type": "application/x-www-form-urlencoded" } } : {}),
+    });
+    const where = response.redirected ? ` (sent on to ${new URL(response.url).pathname.replace("/rival", "")})` : "";
+    $("answer").textContent = `${response.status}${where}\n${await response.text()}`;
+  } catch { $("answer").textContent = "No answer."; }
+  refresh();
+};
+$("claim").onsubmit = async event => {
+  event.preventDefault();
+  try { await ask("/api/claim", { code: $("stolen").value.trim() }); $("stolen").value = ""; $("attackMessage").className = "good"; $("attackMessage").textContent = "The code is right."; }
+  catch (error) { $("attackMessage").className = "bad"; $("attackMessage").textContent = error.message; }
+  refresh();
+};
+
+window.onbeforeunload = event => { if (!editor.isSaved()) event.preventDefault(); };
+setInterval(() => {
+  const s = phase === "prepare" || phase === "fight" ? pausedWith ?? Math.max(0, Math.round((endsAt - Date.now()) / 1000)) : null;
+  $("clock").textContent = s === null ? "--:--" : `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}, 250);
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

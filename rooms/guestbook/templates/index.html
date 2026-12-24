@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#24505a; --surface:#fbfaf3; --raised:#e9eee6; --border:#b9c8c4; --text:#22313a; --muted:#5d6f72; --accent:#b4252d; --on-accent:#fff; --flag:#f2c230; --on-flag:#22313a; }
+  body { background:#24505a radial-gradient(ellipse at 50% -20%,#3b7480,transparent 62%); }
+  .top { max-width:1160px; width:100%; margin:0 auto; padding:26px 28px 0; display:flex; gap:20px; align-items:center; color:#eef5f3; }
+  .top svg { flex:none; } .top h1 { font:600 30px/1.15 Newsreader,serif; } .top p { color:#c7dcda; }
+  .book { display:grid; grid-template-columns:1fr 1fr; background:var(--surface); border-radius:4px; box-shadow:0 0 0 10px #17383f,0 26px 44px rgb(0 0 0 / 32%); }
+  .leaf { min-width:0; padding:34px 40px; } .leaf:first-child { box-shadow:inset -34px 0 34px -30px rgb(34 49 58 / 32%); } .leaf + .leaf { box-shadow:inset 34px 0 34px -30px rgb(34 49 58 / 32%); }
+  .entries { max-height:560px; overflow-y:auto; }
+  .entry { font:600 26px/36px Caveat,cursive; color:#1c3f6e; background:repeating-linear-gradient(transparent 0 35px,#d5dfdc 35px 36px); overflow-wrap:anywhere; }
+  .entry + .entry { margin-top:36px; } .entry .who { text-align:right; color:#7a2b30; }
+  .leaf h2 { font:600 26px/1.2 Newsreader,serif; margin-bottom:8px; } form { display:grid; gap:14px; margin-top:18px; }
+  form input, form textarea { border:0; border-bottom:1px solid var(--muted); border-radius:0; background:transparent; font:600 25px/1.3 Caveat,cursive; color:#1c3f6e; padding:4px 2px; } form textarea { min-height:150px; }
+  form button { justify-self:start; } .keeper { margin-top:26px; padding-top:18px; border-top:1px solid var(--border); font-size:14px; }
+  .state { display:flex; gap:10px; align-items:center; margin-top:10px; font-weight:600; } .state::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--border); } .state.reading::before, .state.coming::before { background:var(--flag); box-shadow:0 0 0 5px rgb(242 194 48 / 28%); } .state.done::before { background:#2d7d5a; }
+  @media (max-width:860px) { .book { grid-template-columns:minmax(0,1fr); } .leaf { padding:24px 22px; } .entries { max-height:420px; } }
+{% endblock %}
+{% block body %}
+<header class="top">
+  <svg width="54" height="72" viewBox="0 0 54 72" aria-hidden="true"><path d="M20 22h14l5 46H15z" fill="#fbfaf3"/><path d="m18.900 32 16.200 0 1.100 10-18.400 0zM16.700 52l20.600 0 1.100 10-22.800 0z" fill="#b4252d"/><path d="M19 11h16v11H19z" fill="#f2c230"/><path d="M17 11 27 3l10 8z" fill="#b4252d"/><path d="M10 68h34v4H10z" fill="#17383f"/><path d="M17 14 0 9v13zM37 14l17-5v13z" fill="#f2c230" opacity=".45"/></svg>
+  <div><h1>Skerry Light guest house</h1><p>Six rooms, one lamp, no television. Please sign the book before you leave.</p></div>
+</header>
+<main class="page">
+  <div class="book">
+    <section class="leaf entries" aria-label="Entries" tabindex="0">
+      {% for entry in entries %}<article class="entry" data-number="{{ entry.number }}" {% if loop.last %}id="last"{% endif %}><div>{{ entry.text | safe }}</div><div class="who">{{ entry.name }}</div></article>{% endfor %}
+    </section>
+    <section class="leaf">
+      <h2>Write something</h2>
+      <p class="muted">Bold and italics are fine, some of our guests like that.</p>
+      <form method="post" action="/sign">
+        <label>Your name<input name="name" maxlength="60" autocomplete="off"></label>
+        <label>Your words<textarea name="text" maxlength="2000" required></textarea></label>
+        <button>Sign the book</button>
+      </form>
+      <div class="keeper">
+        <p>The keeper opens the book in a browser each time somebody signs it. Keepers have one page more than guests: <a href="/keeper">the keeper's note</a>.</p>
+        <p class="state" id="state" role="status">The keeper is upstairs.</p>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}{% if not keeper %}
+<script>
+  const words = { asleep:"The keeper is upstairs.", coming:"The keeper saw that you signed and is on the way.", reading:"The keeper is reading the book now.", done:"The keeper has read everything." };
+  const list = document.querySelector(".entries"); list.scrollTop = list.scrollHeight;
+  let last = {{ entries[-1].number }};
+  // Adds the new entries without loading the page again: that would run every script in the book once more.
+  async function turnPage() {
+    const fresh = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+    for (const entry of fresh.querySelectorAll(".entry[data-number]")) if (+entry.dataset.number > last) { last = +entry.dataset.number; list.append(document.importNode(entry, true)); }
+    list.scrollTop = list.scrollHeight;
+    await refreshFlags();
+  }
+  async function look() {
+    try {
+      const now = await ask("/api/reading");
+      const state = $("state"); state.className = "state " + now.state; state.textContent = words[now.state];
+      if (now.last !== last) await turnPage();
+    } catch { /* the next look may work */ }
+    setTimeout(look, 1500);
+  }
+  look();
+</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "art.html" import art %}
+{% block style %}
+  .hello p { max-width:40em; margin-top:16px; font-size:18px; }
+  /* Everything stands on one wooden shelf; the names hang under it like price tags. */
+  .shelf { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:52px 0 0; padding:0; list-style:none; }
+  .shelf li { display:grid; grid-template-rows:200px auto; max-width:none; }
+  .thing { display:flex; align-items:flex-end; justify-content:center; margin-right:-1px; border-bottom:14px solid var(--wood); }
+  .candle svg { height:176px; } .soap svg { width:min(130px,78%); }
+  .tag { padding:16px 12px 0; text-align:center; }
+  .tag b { display:block; font:600 19px/1.3 var(--serif); }
+  .price { margin-top:4px; }
+  @media (max-width:760px) { .shelf { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:32px; margin-top:28px; } }
+{% endblock %}
+{% block body %}
+<div class="hello">
+  <h1>Candles and soaps, made by hand</h1>
+  <p>The online shop is being rebuilt, so you can look but not order yet. Until then, find us in the workshop at 14 Cotham Hill, Bristol.</p>
+</div>
+<ul class="shelf">
+  {% for product in products %}
+  <li>
+    <div class="thing {{ product.kind }}">{{ art(product.kind, product.colors) }}</div>
+    <div class="tag"><b>{{ product.name }}</b><span class="muted">{{ product.notes }}</span><p class="price">£{{ product.price }}{{ ', sold out' if not product.stock }}</p></div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

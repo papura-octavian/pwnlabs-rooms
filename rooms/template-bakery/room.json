@@ -1,0 +1,23 @@
+{
+  "slug": "template-bakery",
+  "title": "Template Bakery",
+  "description": "A bakery has a machine that writes a name on a cake in pink icing. You type a name, it pipes out \"Happy birthday, <name>!\".\n\nIt is a clever machine: your text becomes part of what it prints, and it understands more than plain letters.",
+  "category": "Web",
+  "topic": "Template injection",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "icing",
+      "title": "The icing recipe",
+      "hint": "The machine runs on Flask and Jinja, and your name is put straight into the template. Its settings hold the icing recipe."
+    },
+    {
+      "key": "oven",
+      "title": "The oven recipe",
+      "hint": "The older recipe is not in the settings; it is in a file, /tmp/oven-recipe.txt."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "slug": "parcel-duel",
+  "title": "Parcel Duel",
+  "description": "You and a classmate each run a copy of ParcelBox, a website where neighbours leave parcels for each other. Both copies have the same holes.\n\nRepair yours before your rival gets in, and steal the pickup codes from theirs. The first to 10 points wins.",
+  "category": "Web",
+
+  "topic": "Secure code",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8360,
+  "usualMemoryMb": 126,
+  "needsKali": true,
+  "players": 2,
+  "flags": [
+    {
+      "key": "rob",
+      "title": "First robbery",
+      "hint": "Your rival started with the same code as you. A mistake you find at home is probably open next door."
+    },
+    {
+      "key": "win",
+      "title": "Winner",
+      "hint": "Close first what you would attack first. The list of requests to your website shows what your rival is trying."
+    }
+  ],
+  "companions": [
+    { "name": "site1", "image": "pwnlabs/code-runner:latest" },
+    { "name": "site2", "image": "pwnlabs/code-runner:latest" }
+  ]
+}

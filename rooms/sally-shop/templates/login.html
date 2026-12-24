@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Staff login - Sally's Shop{% endblock %}
+{% block style %}
+  .login { width:100%; max-width:420px; margin:24px auto 0; }
+  .login h1 { font-size:34px; }
+  .login form { margin-top:24px; padding:24px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .login form > * + * { margin-top:16px; } .login button { width:100%; padding:10px; font-size:15px; }
+{% endblock %}
+{% block body %}
+<div class="login">
+  <h1>Staff login</h1>
+  <p class="muted">For the people who work in the shop.</p>
+  <form method="post">
+    <div class="field"><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="off"></div>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <button>Sign in</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{
+  "slug": "sally-shop",
+  "title": "Sally's Shop",
+  "description": "A small online shop with a staff login. The login form trusts what you type a little too much.",
+  "category": "Web",
+
+  "topic": "SQL injection",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8349,
+  "usualMemoryMb": 35,
+  "flags": [
+    {
+      "key": "main",
+      "title": "Staff only",
+      "hint": "The staff area keeps the flag. Get past its login."
+    }
+  ]
+}

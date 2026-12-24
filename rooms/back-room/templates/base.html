@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#e2462f; --surface:#f7f3f0; --raised:#eadfda; --border:#1a1211; --text:#1a1211; --muted:#4a2620; --accent:#1a1211; --on-accent:#fff; --flag:#1a1211; --on-flag:#ffd9cf; }
+  body { font-size:17px; }
+  h1, h2, .name { font-family:Oswald,sans-serif; font-weight:500; }
+  .top { display:flex; flex-wrap:wrap; gap:4px 26px; align-items:baseline; max-width:1160px; width:100%; margin:0 auto; padding:22px 28px 0; }
+  .name { margin-right:auto; font-size:24px; } .top a, .page a { color:var(--text); }
+  .page { padding-top:22px; }
+  {% block more %}{% endblock %}
+{% endblock %}
+{% block body %}
+<header class="top"><a class="name" href="/">The Marlow Theatre</a><a href="/#season">Season</a><a href="/#visit">Visit</a></header>
+{% block stage %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Staff area - Sally's Shop{% endblock %}
+{% block style %}
+  .stock { max-width:680px; margin-top:36px; } .stock table { margin-top:10px; font-size:15px; }
+  .stock .number { text-align:right; padding-right:0; font-variant-numeric:tabular-nums; }
+{% endblock %}
+{% block body %}
+<h1>Welcome back, {{ staff }}</h1>
+<section class="stock">
+  <h2>In stock</h2>
+  <table>
+    <tr><th>Product</th><th class="number">Price</th><th class="number">Pieces</th></tr>
+    {% for product in products %}
+    <tr><td>{{ product.name }}</td><td class="number">£{{ product.price }}</td><td class="number {{ 'bad' if not product.stock }}">{{ product.stock }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

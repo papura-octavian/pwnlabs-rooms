@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#bfe3d6; --surface:#fff; --raised:#dff2ea; --border:#8cc4b2; --text:#4a2230; --muted:#6d4a55; --accent:#d23c68; --on-accent:#fff; --flag:#4a2230; --on-flag:#ffd9e4; --radius:12px; }
+  body { background:repeating-linear-gradient(90deg,#bfe3d6 0 44px,#cbeade 44px 88px); }
+  .page { max-width:1040px; } h1 { font:500 clamp(34px,5vw,54px)/1.050 Fredoka,sans-serif; }
+  .top p { margin-top:8px; }
+  .counter { display:grid; grid-template-columns:minmax(0,1.500fr) minmax(280px,1fr); gap:44px; align-items:start; margin-top:30px; }
+  .cake { filter:drop-shadow(0 16px 16px rgb(74 34 48 / 20%)); }
+  .candles { display:flex; justify-content:center; gap:34px; } .candles i { width:10px; height:46px; border-radius:4px 4px 0 0; background:repeating-linear-gradient(160deg,#fff 0 7px,#f08fab 7px 14px); position:relative; } .candles i::before { content:""; position:absolute; left:-1px; top:-19px; width:12px; height:17px; border-radius:50% 50% 50% 50%/70% 70% 34% 34%; background:#ffb52e; }
+  .icing { padding:34px 34px 30px; border-radius:26px 26px 0 0; background:#f7a9bf; } .writing { min-height:130px; max-height:340px; overflow:auto; font:600 32px/1.200 Caveat,cursive; color:#6b1631; white-space:pre-wrap; overflow-wrap:anywhere; text-align:center; } .writing.long { font:14px/1.5 var(--mono); text-align:left; }
+  .drips { height:30px; background:radial-gradient(circle at 22px 0,#f7a9bf 21px,transparent 22px) 0 0/44px 30px,#a9653f; } .sponge { height:78px; background:linear-gradient(#a9653f 0 30px,#fbe3c0 30px 42px,#a9653f 42px); border-radius:0 0 16px 16px; } .plate { height:15px; margin:0 -20px; border-radius:0 0 60px 60px; background:#fff; }
+  .order { background:var(--surface); border-radius:24px; padding:26px; } .order form { display:grid; gap:12px; margin-top:14px; } .order textarea { min-height:92px; } .order h2 { font:500 25px/1.2 Fredoka,sans-serif; } .order button { justify-self:start; border-radius:20px; } .order .small { font-size:14px; margin-top:16px; }
+  @media (max-width:820px) { .counter { grid-template-columns:minmax(0,1fr); } .plate { margin:0; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="top"><h1>We write it on the cake</h1><p>Tell us a name and the machine squeezes it out in pink. It is a clever machine: it understands more than names.</p></header>
+  <div class="counter">
+    <div class="cake">
+      <div class="candles" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="icing"><p class="writing {{ 'long' if writing | length > 160 or problem }}" role="status" aria-label="Written on the cake">{{ writing }}</p></div>
+      <div class="drips"></div><div class="sponge"></div><div class="plate"></div>
+    </div>
+    <section class="order"><h2>Your cake</h2>
+      <form method="post" action="/"><label>Whose birthday is it?<textarea name="name" maxlength="600" spellcheck="false" required>{{ name }}</textarea></label><button>Write it</button></form>
+      <p class="small">The machine runs on Python, with Flask and Jinja. Its settings hold the icing recipe. The oven recipe is older and lives in /tmp/oven-recipe.txt.</p>
+    </section>
+  </div>
+</main>
+{% endblock %}
