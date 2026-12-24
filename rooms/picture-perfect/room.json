@@ -1,0 +1,24 @@
+{
+  "slug": "picture-perfect",
+  "title": "Picture Perfect",
+  "description": "Entry 17 won the contest for wild birds. This morning the jury got a letter without a name: \"That bird has never been wild in its life.\"\n\nDownload the photo and find out, before the ceremony, where and when it was really taken and what the photographer cut away.",
+  "category": "Forensics",
+  "topic": "Metadata",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 45,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "taken",
+      "title": "Where and when",
+      "hint": "A camera writes more into a file than the picture. The details of the file say when it was taken and at which coordinates."
+    },
+    {
+      "key": "cut",
+      "title": "The part that was cut off",
+      "hint": "Many cameras keep a small preview inside the file. Some programs that cut a picture forget about it."
+    }
+  ]
+}

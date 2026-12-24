@@ -1,0 +1,34 @@
+{
+  "slug": "last-words",
+  "title": "Last Words",
+  "description": "At the Hollin Hill observatory three astronomers wrote a discovery into the observation book, a file on the computer under the dome. In the morning the file was locked and a note asked for money.\n\nYou have the log of the gate, a copy of the disk and a copy of the memory. No single one of them knows the whole story. Put the night together again and open the book.",
+  "category": "Forensics",
+  "topic": "Memory dumps",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "door",
+      "title": "Through the gate",
+      "hint": "Hundreds of tries from everywhere are normal. Compare the logins that worked: what do the others have that this one does not?"
+    },
+    {
+      "key": "tool",
+      "title": "The tool",
+      "hint": "The index of the disk has lost the first letter of the name. The gate saw the file arrive, and the program itself explains how to use it."
+    },
+    {
+      "key": "key",
+      "title": "The key",
+      "hint": "The program reads its key from an environment variable. In memory they stand right behind the command that was started. It was started more than once."
+    },
+    {
+      "key": "book",
+      "title": "The observation book",
+      "hint": "Read the program line by line. What happens if you run the same steps on the locked file?"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#c7cbd6; --surface:#f5f3ec; --raised:#dcdfe8; --border:#8f96a8; --text:#20242f; --muted:#555c6e; --accent:#273c8a; --on-accent:#fff; --flag:#273c8a; --on-flag:#fff; --radius:3px; }
+  .floppy { display:grid; grid-template-columns:270px minmax(0,1fr); gap:34px; align-items:center; } .floppy svg { width:100%; filter:drop-shadow(0 12px 14px rgb(32 36 47 / 28%)); } .floppy text { font:600 25px Caveat,cursive; fill:#273c8a; }
+  h1 { font-size:31px; } .tool { background:var(--surface); border:1px solid var(--border); margin-top:34px; } .tool > header { background:#273c8a; color:#fff; padding:7px 14px; font-weight:600; display:flex; justify-content:space-between; gap:12px; } .tool header a { color:#fff; font-weight:400; }
+  .files { padding:6px 18px 14px; } .files td:last-child, .files th:last-child { text-align:right; padding-right:0; } .gone td { color:var(--muted); } .gone td:first-child { text-decoration:line-through; } .files tr[data-blocks] { cursor:pointer; } .files tr[data-blocks]:hover td { background:#e6e9f3; }
+  .map { display:grid; grid-template-columns:repeat(auto-fill,minmax(19px,1fr)); gap:3px; padding:18px; border-top:1px solid var(--border); }
+  .map button { padding:0; height:19px; border-radius:2px; background:#fff; border:1px solid #b9bfce; } .map .used { background:#6f86d6; border-color:#4a61b3; } .map .mine { background:#f2b632; border-color:#b07d0c; } .map .seen { box-shadow:inset 0 0 0 3px #c7cbd6; } .map .now { outline:3px solid #c2361f; outline-offset:0; }
+  .legend { display:flex; gap:20px; flex-wrap:wrap; padding:0 18px 14px; font-size:14px; } .legend i { display:inline-block; width:13px; height:13px; margin-right:6px; border:1px solid #b9bfce; background:#fff; vertical-align:-1px; } .legend .u { background:#6f86d6; } .legend .m { background:#f2b632; }
+  .view { background:#1f2433; color:#dfe4f4; padding:14px 18px; max-height:330px; overflow:auto; } .view pre { white-space:pre; font-size:13px; } .view .zero { color:#77809a; } .cut { padding:14px 18px; border-top:1px solid var(--border); display:flex; gap:12px; align-items:end; flex-wrap:wrap; } .cut input { width:90px; display:block; margin-top:4px; } .preview { padding:0 18px 18px; } .preview img { max-width:100%; border:8px solid #fff; box-shadow:0 2px 8px rgb(32 36 47 / 35%); }
+  .report { margin-top:40px; } @media (max-width:700px) { .floppy { grid-template-columns:minmax(0,1fr); } .floppy svg { max-width:190px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="floppy">
+    <svg viewBox="0 0 270 278" role="img" aria-label="A floppy disk with the label: Chess club, do not lose"><path d="M8 6h238l18 18v248H8z" fill="#2b3040"/><rect x="66" y="6" width="138" height="82" fill="#aab0bf"/><rect x="156" y="16" width="30" height="62" fill="#2b3040"/><rect x="34" y="122" width="204" height="150" fill="#f5f3ec"/><path d="M34 122h204v20H34z" fill="#c2361f"/><g stroke="#c3c8d6"><path d="M46 180h180M46 214h180M46 248h180"/></g><text x="50" y="174">Oakhurst Chess Club</text><text x="50" y="208">DO NOT LOSE!!</text><text x="50" y="242">(Walter, this means you)</text></svg>
+    <div class="intro"><h1>The silver cup of Oakhurst</h1><p>The silver cup of the chess club disappeared from a locked cabinet. The club still keeps its papers on a floppy disk, and when the treasurer opened it this morning, there was more free space than last week.</p><p>Somebody deleted files. On a disk like this, deleting only crosses the name out in the index and marks the blocks as free. What was written in them stays until something new is written over it.</p><p>You have a copy of the whole disk. Find out where the cup was, and where it is now.</p></div>
+  </div>
+  <section class="tool"><header><span>Disk viewer</span><a href="/disk.img">Download the disk image</a></header>
+    <div class="files"><table><thead><tr><th>Name in the index</th><th>Written</th><th>Bytes</th></tr></thead><tbody>{% for f in files %}<tr {% if f.deleted %}class="gone"{% else %}data-blocks="{{ f.clusters | join(',') }}"{% endif %}><td class="mono">{{ f.name }}</td><td>{{ f.when }}</td><td>{{ f.size }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="map" id="map" aria-label="Blocks of the disk"></div>
+    <p class="legend"><span><i class="u"></i>belongs to a file</span><span><i class="m"></i>the file you clicked</span><span><i></i>free</span><span class="muted">Each block holds 1024 bytes. A file is written into blocks that follow each other.</span></p>
+    <div class="view" tabindex="0" aria-label="Contents of the block"><pre id="view">Click a block to see what is in it.</pre></div>
+    <form class="cut" id="cut"><label>From block<input name="from" type="text" inputmode="numeric" required></label><label>to block<input name="to" type="text" inputmode="numeric" required></label><button>Copy these blocks into a file</button><span class="muted" id="cut-note" role="status"></span></form>
+    <div class="preview" id="preview"></div>
+  </section>
+  <div class="split report">
+    <section class="stack"><h2>Where was it for one night?</h2><form data-answer="letter"><label>The cup was hidden in the<input required autocomplete="off"></label><button>That is the place</button><p class="message" role="status"></p></form></section>
+    <section class="stack"><h2>Where is it now?</h2><form data-answer="photo"><label>Number of the station locker<input required autocomplete="off" inputmode="numeric"></label><button>That is the locker</button><p class="message" role="status"></p></form></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const map = $("map"), last = {{ last }}, blocks = [];
+  const used = new Set([...document.querySelectorAll("[data-blocks]")].flatMap(row => row.dataset.blocks.split(",").map(Number)));
+  for (let n = 2; n <= last; n++) {
+    const button = el("button", used.has(n) ? "used" : ""); button.type = "button"; button.title = `Block ${n}`; button.setAttribute("aria-label", `Block ${n}, ${used.has(n) ? "used" : "free"}`);
+    button.onclick = () => look(n); blocks[n] = button; map.append(button);
+  }
+  map.onkeydown = event => { const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key], n = blocks.indexOf(document.activeElement); if (move && blocks[n + move]) { blocks[n + move].focus(); look(n + move); event.preventDefault(); } };
+  async function look(n) {
+    blocks.forEach(b => b.classList.remove("now")); blocks[n].classList.add("now", "seen");
+    try {
+      const { hex } = await ask(`/api/cluster/${n}`), bytes = hex.match(/../g);
+      if (/^0+$/.test(hex)) { $("view").replaceChildren(el("span", "zero", `Block ${n}: only zeros. Nothing was ever written here.`)); return; }
+      const lines = [`Block ${n}`]; for (let i = 0; i < bytes.length; i += 16) { const row = bytes.slice(i, i + 16); lines.push(i.toString(16).padStart(4, "0") + "  " + row.join(" ") + "  " + row.map(h => { const c = parseInt(h, 16); return c > 31 && c < 127 ? String.fromCharCode(c) : "."; }).join("")); }
+      $("view").textContent = lines.join("\n"); $("view").parentElement.scrollTop = 0;
+    } catch (error) { $("view").textContent = error.message; }
+  }
+  for (const row of document.querySelectorAll("[data-blocks]")) { row.tabIndex = 0; row.onkeydown = e => { if (e.key === "Enter") row.click(); }; row.onclick = () => { const mine = row.dataset.blocks.split(",").map(Number); blocks.forEach((b, n) => b.classList.toggle("mine", mine.includes(n))); look(mine[0]); }; }
+  $("cut").onsubmit = async event => {
+    event.preventDefault(); const form = event.target, address = `/piece?from=${+form.from.value}&to=${+form.to.value}`, answer = await fetch(address).catch(() => null);
+    $("preview").replaceChildren(); if (!answer?.ok) { $("cut-note").textContent = answer ? await answer.text() : "The lab did not answer."; return; }
+    const file = await answer.blob(), link = el("a", "button quiet", "Save the file"); link.href = URL.createObjectURL(file); link.download = file.type === "image/png" ? "piece.png" : "piece.bin";
+    $("cut-note").textContent = `${file.size} bytes copied.`; const picture = el("img"); picture.alt = "What is in the copied blocks"; picture.onload = () => $("preview").prepend(picture); picture.onerror = () => { $("cut-note").textContent += file.type === "image/png" ? " It starts like a picture, but the end is missing." : " It does not start like a picture."; }; picture.src = link.href; $("preview").append(link);
+  };
+</script>
+{% endblock %}

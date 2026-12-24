@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f6e3d4; --surface:#fffaf4; --raised:#f1d6c2; --border:#dcb79c; --text:#3a1f1a; --muted:#7a5547; --accent:#d2452d; --on-accent:#fff; --flag:#1f6f6b; --on-flag:#fff; --danger:#a82a17; --success:#1f6f6b; --radius:22px; }
+  .front { background:#1f6f6b; color:#fff6ea; } .front > div { max-width:1160px; margin:0 auto; padding:46px 28px 0; display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:30px; align-items:end; }
+  .front h1 { font:500 clamp(46px,7vw,78px)/.98 Fredoka,sans-serif; } .front p { padding-bottom:36px; font-size:16px; margin-top:12px; } .front svg { width:100%; display:block; }
+  .awning { height:44px; background:repeating-linear-gradient(90deg,#d2452d 0 56px,#fff6ea 56px 112px); mask:radial-gradient(28px 28px at 28px 14px,#000 98%,transparent) 0 0/56px 100%,linear-gradient(#000 0 0) 0 0/100% 16px no-repeat; }
+  h2 { font:500 27px/1.15 Fredoka,sans-serif; margin-bottom:10px; } .slip { background:var(--surface); padding:26px 28px; border-radius:22px; } .slip input { border-radius:12px; margin-top:5px; } .slip form { display:grid; gap:12px; margin-top:14px; } .slip button, .button { border-radius:999px; justify-self:start; }
+  .stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:16px; max-width:330px; } .stamps i { aspect-ratio:1; border-radius:50%; border:2px dashed #d2452d; } .stamps i.on { background:#d2452d; border-style:solid; }
+  @media (max-width:820px) { .front > div { grid-template-columns:minmax(0,1fr); } .front svg { display:none; } }
+{% endblock %}
+{% block body %}
+<header class="front"><div>
+  <div><h1>Slow Bean</h1><p>Good coffee, soft chairs, free Wi-Fi without a password. The owner reads about "open networks" in the newspaper and asks you, the regular with the laptop, whether her guests should worry. With her permission you listened for half an hour on a Saturday morning and wrote everything that flew through the air into one file.</p></div>
+  <svg viewBox="0 0 400 230" aria-hidden="true"><path d="M20 230V70h360v160z" fill="#174f4c"/><path d="M44 96h130v134H44zM200 96h156v90H200z" fill="#ffd9a0"/><path d="M200 186h156v10H200z" fill="#fff6ea"/><circle cx="278" cy="150" r="20" fill="#3a1f1a"/><path d="M246 186c0-30 64-30 64 0z" fill="#d2452d"/><path d="M322 186v-20h24v20z" fill="#fff6ea"/><path d="M346 170h8v10h-8" fill="none" stroke="#fff6ea" stroke-width="4"/><g fill="none" stroke="#fff6ea" stroke-width="7" stroke-linecap="round"><path d="M176 44a34 34 0 0 1 48 0M160 26a57 57 0 0 1 80 0"/></g><circle cx="200" cy="60" r="6" fill="#fff6ea"/></svg>
+</div></header>
+<div class="awning" aria-hidden="true"></div>
+<main class="page">
+  <div class="split">
+    <section><h2>What you recorded</h2><p>The file holds every packet between the guests and the internet from 09:30 to 10:00. Most connections are encrypted: you can see who talks to whom, but not what they say. One website still talks in plain text, and one guest typed a password into it that works.</p>
+      <p style="margin-top:12px">Wireshark can open the file. It is a public network, but these are real people: look for what you need for the report, and nothing else.</p>
+      <p style="margin-top:18px"><a class="button" href="/slowbean.pcap">Download slowbean.pcap</a></p></section>
+    <section class="slip"><h2>Your report</h2><p>One guest gave a password away to the whole room.</p>
+      <form data-answer="heard"><label>IP address of their device<input required autocomplete="off" placeholder="10.20.0.x"></label><label>User name<input required autocomplete="off"></label><button>Hand it to the owner</button><p class="message" role="status"></p></form></section>
+  </div>
+  <section class="slip" id="points" style="margin-top:32px"><div class="split">
+    <div><h2>Slow Bean points</h2><p>points.slowbean.example, the loyalty card of the shop. The owner does not believe that a stranger could use somebody's card. She says: "Show me."</p>
+      <div class="stamps" aria-hidden="true">{% for i in range(10) %}<i {% if person and i < 9 %}class="on"{% endif %}></i>{% endfor %}</div></div>
+    {% if person %}<div><h2>Hello, {{ person }}</h2><p>Nine stamps. One more and the next coffee is free. The owner looks at the screen, then at the router, and switches it off.</p></div>
+    {% else %}<form method="post" action="/login"><label>User name<input name="user" required autocomplete="off"></label><label>Password<input name="password" required autocomplete="off" type="password"></label><button>Log in</button>{% if wrong %}<p class="error" role="alert">That password is wrong.</p>{% endif %}</form>{% endif %}
+  </div></section>
+</main>
+{% endblock %}

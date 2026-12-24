@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#141b3c; --surface:#1d2650; --raised:#2a3568; --border:#4a578f; --text:#ece6d6; --muted:#aab2d6; --accent:#f0b75e; --on-accent:#251a05; --flag:#f0b75e; --on-flag:#251a05; --danger:#ffac9e; --success:#b5e0a5; --radius:2px; }
+  .sky { background:#141b3c; border-bottom:1px solid var(--border); } .sky svg { display:block; width:100%; height:300px; } .page { max-width:1080px; }
+  h1 { font:600 clamp(38px,6vw,60px)/1.02 Newsreader,serif; } .intro p { font:400 18px/1.6 Newsreader,serif; }
+  .case { margin-top:44px; display:grid; gap:0; } .case section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:14px 48px; padding:28px 0; border-top:1px solid var(--border); } .case h2 { font:600 29px/1.15 Newsreader,serif; margin-bottom:8px; } .case .from { color:var(--accent); font:14px var(--mono); margin-top:12px; } .case input { margin-top:5px; }
+  @media (max-width:760px) { .case section { grid-template-columns:minmax(0,1fr); } .sky svg { height:190px; } }
+{% endblock %}
+{% block body %}
+<div class="sky"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#ece6d6">{% for x, y, r in [(80,60,1.5),(150,140,1),(220,40,2),(300,110,1.2),(390,70,1.6),(450,170,1),(520,36,1.2),(600,96,2.2),(660,150,1),(1010,50,1.4),(1070,130,2),(1140,80,1.2),(1180,170,1),(930,30,1.7),(50,190,1),(260,180,1.4),(720,60,1.3)] %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/>{% endfor %}</g>
+  <path d="m220 40 80 70 90-40 60 100" fill="none" stroke="#4a578f"/><circle cx="600" cy="96" r="9" fill="none" stroke="#f0b75e"/>
+  <path d="m812 128-205-32 197 62z" fill="#f0b75e" opacity=".13"/><path d="M0 270c200-40 420-30 640-14s380-30 560 0v44H0z" fill="#0c1230"/>
+  <path d="M770 260v-62a92 92 0 0 1 184 0v62z" fill="#33407a"/><path d="M790 160a92 92 0 0 1 30-40l40 52-14 26z" fill="#141b3c"/><path d="m858 196-62-54 13-15 66 50z" fill="#c9cfe8"/><path d="M756 254h212v26H756z" fill="#4a578f"/></svg></div>
+<main class="page">
+  <div class="intro"><h1>The night the book was locked</h1>
+    <p>At the Hollin Hill observatory three astronomers found something new in the sky. They wrote it into the observation book, a file on the computer under the dome, and went to sleep. In the morning the file had another name, nothing in it could be read, and a note asked for money.</p>
+    <p>The computer is in a box now. You have what the night guard and the technician saved: the log of the gate, a copy of the disk and a copy of the memory. No single one of them knows the whole story.</p>
+    <p style="margin-top:22px"><a class="button" href="/evidence.zip">Download the evidence</a></p></div>
+  <div class="case">{% for key, source, title, text, fields in cards %}<section><div><h2>{{ title }}</h2><p>{{ text }}</p><p class="from">{{ source }}</p></div>
+    <form data-answer="{{ key }}">{% for label, form in fields %}<label>{{ label }}<input required autocomplete="off" spellcheck="false" placeholder="{{ form }}"></label>{% endfor %}<button style="justify-self:start">Add to the case file</button><p class="message" role="status"></p></form></section>{% endfor %}</div>
+</main>
+{% endblock %}

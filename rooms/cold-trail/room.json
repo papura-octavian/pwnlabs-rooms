@@ -1,0 +1,30 @@
+{
+  "slug": "cold-trail",
+  "title": "Cold Trail",
+  "description": "The break-in is over and the server is gone. What is left are two log files from the day it happened: thousands of ordinary requests, one very loud visitor and somebody who tried not to be noticed.\n\nWork out how they got in, what they took and what they left behind. Your tools are your own: grep, a spreadsheet, a script.",
+  "category": "Forensics",
+
+  "topic": "Logs",
+  "difficulty": "Medium",
+  "points": 35,
+  "containerPort": 8355,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "entry",
+      "title": "The way in",
+      "hint": "The loudest visitor is not always the one who got in. Status codes tell you who was turned away and who was not."
+    },
+    {
+      "key": "loot",
+      "title": "What they took",
+      "hint": "One log knows the address, the other knows the name. Before you match them, check that both clocks show the same time."
+    },
+    {
+      "key": "backdoor",
+      "title": "What they left behind",
+      "hint": "The shop's upload folder should hold pictures. See which file is asked for later, and what it is told to do. The orders are encoded, not encrypted."
+    }
+  ]
+}

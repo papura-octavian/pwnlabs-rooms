@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#dfeaf0; --surface:#fff; --raised:#cbdde6; --border:#9dbccb; --text:#12303f; --muted:#4a6877; --accent:#0b6a8f; --on-accent:#fff; --flag:#0b6a8f; --on-flag:#fff; --radius:4px; }
+  .top { display:grid; grid-template-columns:170px minmax(0,1fr); gap:40px; } h1 { font:600 52px/1 Newsreader,serif; margin-top:18px; } .tap { width:170px; margin-top:-36px; } .drop { animation:fall 3.400s cubic-bezier(.6,0,.9,.4) infinite; } @keyframes fall { 0%,30% { transform:translateY(0) scale(.2); opacity:0; } 45% { transform:none; opacity:1; } 100% { transform:translateY(190px); opacity:1; } }
+  .day { margin-top:44px; background:#12303f; color:#dfeaf0; padding:24px 28px 18px; } .day h2 { font:600 25px/1.2 Newsreader,serif; } .bars { display:grid; grid-template-columns:repeat(13,1fr); gap:6px; align-items:end; height:150px; margin-top:18px; } .bars div { background:#5fb0cf; } .hours { display:grid; grid-template-columns:repeat(13,1fr); gap:6px; font-size:13px; text-align:center; margin-top:5px; color:#a9c8d6; }
+  .files { display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; } .split { margin-top:44px; } .split h2 { font:600 27px/1.2 Newsreader,serif; margin-bottom:8px; } form { margin-top:14px; } form input { margin-top:5px; }
+  @media (prefers-reduced-motion:reduce) { .drop { animation:none; } } @media (max-width:700px) { .top { grid-template-columns:minmax(0,1fr); } .tap { display:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="top">
+    <svg class="tap" viewBox="0 0 170 330" aria-hidden="true"><path d="M0 42h84a40 40 0 0 1 40 40v34H88V92a12 12 0 0 0-12-12H0z" fill="#7f97a3"/><path d="M82 112h48v14H82z" fill="#5d7683"/><path d="M46 14h42v30H46z" fill="#5d7683"/><path d="M24 4h86v14H24z" fill="#b5402f"/><path class="drop" d="M106 134c10 15 14 20 14 28a14 14 0 0 1-28 0c0-8 4-13 14-28z" fill="#0b6a8f"/></svg>
+    <div class="intro"><h1>Somebody left a tap running</h1>
+      <p>The East Library keeps rare books, and somebody out there knows exactly which ones are worth a burglary. The list with shelves and insurance values never left the building: no mail, no upload, no USB stick. The firewall blocks everything except one thing that every computer needs, the questions to the name server (DNS).</p>
+      <p>A DNS question is a name, such as <code>www.oldbooks.example</code>, and it travels to the server that owns the domain. Whoever owns that server reads the questions. You have the log of the library's name server for one day.</p>
+      <div class="files"><a class="button" href="/dns-queries.txt">Download the DNS log</a><a class="button quiet" href="/computers.txt">Download the list of computers</a></div></div>
+  </header>
+  <section class="day"><h2>{{ "{:,}".format(total).replace(",", " ") }} questions from {{ machines }} computers on 3 June 2026</h2>
+    <div class="bars" role="img" aria-label="Questions for each hour of the day: {{ hours | join(', ') }}">{% for n in hours %}<div style="height:{{ [n * 100 // (hours | max), 1] | max }}%" title="{{ n }} questions"></div>{% endfor %}</div><div class="hours" aria-hidden="true">{% for h in range(7, 20) %}<span>{{ h }}h</span>{% endfor %}</div></section>
+  <div class="split">
+    <section><h2>Find the leak</h2><p>A busy hour hides nothing here: the thief was patient and asked only now and then. Not every strange name is a bad one, some programs simply have ugly servers.</p><form data-answer="leak"><label>Name of the computer<input required autocomplete="off" placeholder="room-00"></label><label>Domain that collected the data<input required autocomplete="off" placeholder="name.name.example"></label><button>This is the leak</button><p class="message" role="status"></p></form></section>
+    <section><h2>Find out what they know</h2><p>The library must warn its insurance today. If you can put the file together again, you will see what the thief saw.</p><form data-answer="loot"><label>Title of the most expensive book in the file<input required autocomplete="off"></label><label>Its shelf<input required autocomplete="off" placeholder="A00-000"></label><button>This is what got out</button><p class="message" role="status"></p></form></section>
+  </div>
+</main>
+{% endblock %}

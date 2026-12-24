@@ -1,0 +1,24 @@
+{
+  "slug": "deleted-not-gone",
+  "title": "Deleted, Not Gone",
+  "description": "The silver cup of the Oakhurst Chess Club disappeared from a locked cabinet. The club keeps its papers on an old floppy disk, and since this morning there is more free space on it than last week.\n\nSomebody deleted two files. You have a copy of the whole disk and a viewer that shows every block of it. Find out where the cup was, and where it is now.",
+  "category": "Forensics",
+  "topic": "Disk images",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 39,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "letter",
+      "title": "The deleted letter",
+      "hint": "Deleting a file only marks its blocks as free. Blocks that look free on the map but are not empty are worth a click."
+    },
+    {
+      "key": "photo",
+      "title": "The deleted photo",
+      "hint": "A picture is longer than one block and starts with a line that names its kind. Copy all of its blocks, not only the first one."
+    }
+  ]
+}

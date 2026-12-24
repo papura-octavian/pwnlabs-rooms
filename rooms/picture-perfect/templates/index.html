@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f3f1ec; --surface:#fff; --raised:#e6e2d8; --border:#c9c3b4; --text:#24211c; --muted:#6a6457; --accent:#1c5e42; --on-accent:#fff; --flag:#1c5e42; --on-flag:#fff; --radius:2px; }
+  body { background:linear-gradient(#f3f1ec 0 640px,#d8d2c4 640px); } .page { max-width:1100px; }
+  h1 { font:600 clamp(36px,6vw,62px)/1 Newsreader,serif; } .wall { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:44px; align-items:end; margin-top:34px; }
+  .frame { border:16px solid #2a2520; padding:34px; background:#fff; box-shadow:0 18px 30px rgb(36 33 28 / 36%); position:relative; } .frame img { display:block; width:100%; height:auto; }
+  .rosette { position:absolute; right:-26px; top:-34px; width:92px; } .caption { background:#fff; padding:18px 20px; box-shadow:0 3px 9px rgb(36 33 28 / 22%); } .caption h2 { font:600 25px/1.15 Newsreader,serif; } .caption dl { margin-top:10px; font-size:14px; } .caption dt { color:var(--muted); margin-top:7px; } .caption .button { margin-top:16px; }
+  .desk { margin-top:60px; } .desk h2 { font:600 29px/1.15 Newsreader,serif; margin-bottom:10px; } .desk table { background:#fff; } .desk th, .desk td { padding:8px 14px; font-weight:400; } .rules { padding-left:18px; } form select, form input { margin-top:5px; display:block; width:100%; } form { background:#fff; padding:20px 22px; } form + h2 { margin-top:34px; }
+  @media (max-width:820px) { .wall { grid-template-columns:minmax(0,1fr); } .frame { padding:16px; border-width:10px; } .rosette { right:-8px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Wild Birds, photo of the year</h1>
+  <p style="margin-top:12px;font-size:16px">Entry 17 won. The prize is a camera and a week on an island. This morning the jury got a letter without a name: "That bird has never been wild in its life." You are asked to find out quietly, before the ceremony.</p>
+  <section class="wall">
+    <div class="frame"><img src="/entry-17.jpg" width="1090" height="900" alt="A heron at the edge of a lake at sunrise, reeds in front"><svg class="rosette" viewBox="0 0 92 120" aria-hidden="true"><path d="m28 60-12 56 18-12 12 14 12-14 18 12-12-56z" fill="#8f2d1f"/><circle cx="46" cy="42" r="36" fill="#c0402c"/><circle cx="46" cy="42" r="24" fill="#f6e7b8"/><path d="M41 31l8-4v30" fill="none" stroke="#8f2d1f" stroke-width="6"/></svg></div>
+    <div class="caption"><h2>A wild moment</h2><dl><dt>Photographer</dt><dd>B. Lindqvist</dd><dt>Place, as written on the entry form</dt><dd>Aldra marsh reserve</dd><dt>Date on the form</dt><dd>14 May 2026</dd></dl><a class="button" href="/entry-17.jpg" download>Download the photo</a></div>
+  </section>
+  <div class="split desk">
+    <section><h2>Rules of the contest</h2><ul class="rules"><li>The bird must live in the wild.</li><li>The photo must be taken in May of this year.</li><li>Cutting the picture is allowed, but nothing that matters may be cut away.</li><li>Entries are sent in as the file the camera or the program saved.</li></ul>
+      <h2 style="margin-top:34px">Places where herons live</h2><table><tbody>{% for name, north, east in places %}<tr><th scope="row">{{ name }}</th><td>{{ north }} N, {{ east }} E</td></tr>{% endfor %}</tbody></table>
+      <p class="muted" style="margin-top:10px">Written in decimal degrees. Cameras often write degrees, minutes and seconds: 60 minutes make one degree, 60 seconds make one minute.</p></section>
+    <section><h2>Your report to the jury</h2>
+      <form data-answer="taken"><label>The photo was taken at<select required><option value="">Choose a place</option>{% for name, north, east in places %}<option value="{{ name | lower }}">{{ name }}</option>{% endfor %}</select></label><label>on<input type="date" required></label><button>Report place and date</button><p class="message" role="status"></p></form>
+      <h2>What was cut away</h2>
+      <form data-answer="cut"><label>There was a sign next to the bird. Its number<input required autocomplete="off" inputmode="numeric"></label><label>The first name on the sign<input required autocomplete="off"></label><button>Report the sign</button><p class="message" role="status"></p></form></section>
+  </div>
+</main>
+{% endblock %}

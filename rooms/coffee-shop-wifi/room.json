@@ -1,0 +1,24 @@
+{
+  "slug": "coffee-shop-wifi",
+  "title": "Coffee Shop Wi-Fi",
+  "description": "Slow Bean has good coffee, soft chairs and Wi-Fi without a password. The owner asks you whether her guests should worry. With her permission you recorded half an hour of a Saturday morning.\n\nMost of it is encrypted. One website is not, and one guest typed a password into it. Find it in the recording and show the owner what a stranger could do with it.",
+  "category": "Forensics",
+  "topic": "Packet captures",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 41,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "heard",
+      "title": "What the air said",
+      "hint": "A web page that is not encrypted uses http. A form that is sent off is a POST. Somebody else mistyped a password: check what the website answered."
+    },
+    {
+      "key": "card",
+      "title": "The loyalty card",
+      "hint": "In a form that travels over the network, signs such as & and # are written as % and two characters."
+    }
+  ]
+}

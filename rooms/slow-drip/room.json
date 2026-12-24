@@ -1,0 +1,24 @@
+{
+  "slug": "slow-drip",
+  "title": "Slow Drip",
+  "description": "The East Library keeps rare books, and somebody outside knows exactly which ones are worth a burglary. The list never left the building: no mail, no upload, no USB stick.\n\nThe firewall lets only one thing through, the questions to the name server. You have the log of one day. Find out how the list got out, and what it says.",
+  "category": "Forensics",
+  "topic": "Packet captures",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 37,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "leak",
+      "title": "The leak",
+      "hint": "Leave out the names that everybody asks for. Among the strange ones that are left, look for a domain that only one computer talks to."
+    },
+    {
+      "key": "loot",
+      "title": "What got out",
+      "hint": "The first part of each name counts. Some arrived in the wrong order, some twice. The rest uses only the letters a to z and the digits 2 to 7, and what comes out is packed."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Trail</title>
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  td:first-child { white-space:nowrap; }
+  form .field + .field { margin-top:14px; }
+  form .actions { margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Cold Trail</h1>
+    <p>On 14 December 2026 somebody broke into Lantern Prints, a small shop that prints photos. You are the investigator. The server has been replaced, and all that is left is what it wrote down that day.</p>
+    <p>Find out how they got in, what they took and what they left behind. Most of what you will read is ordinary: customers, staff, and one very loud visitor.</p>
+  </div>
+
+  <section class="part stack">
+    <h2>The evidence</h2>
+    <table>
+      <tr><td><a href="/logs/access.log" download>access.log</a></td><td>{{ lines["access.log"] }} lines from the web server. It knows addresses, but no names.</td></tr>
+      <tr><td><a href="/logs/app.log" download>app.log</a></td><td>{{ lines["app.log"] }} lines from the shop's own program. It knows names, but no addresses.</td></tr>
+    </table>
+  </section>
+
+  {% for q in questions %}
+  <section class="part split">
+    <div class="stack">
+      <h2>{{ loop.index }}. {{ q.title }}</h2>
+      <p>{{ q.story }}</p>
+    </div>
+    <form data-key="{{ q.key }}">
+      {% for text, example in q.fields %}
+      <div class="field"><label for="{{ q.key }}{{ loop.index }}">{{ text }}</label><input id="{{ q.key }}{{ loop.index }}" placeholder="{{ example }}" autocomplete="off" spellcheck="false" required></div>
+      {% endfor %}
+      <div class="actions"><button>Check the answers</button><span class="message" role="status"></span></div>
+    </form>
+  </section>
+  {% endfor %}
+</div>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  {% for q in questions %}<div data-flag="{{ q.key }}"><dt>{{ q.title }}</dt><dd>{{ q.goal }}</dd></div>{% endfor %}
+</dl>
+<script src="/static/room.js"></script>
+<script>
+showFlags({{ found | tojson }});
+for (const form of document.querySelectorAll("form")) form.onsubmit = async event => {
+  event.preventDefault();
+  const message = form.querySelector(".message"), button = form.querySelector("button");
+  button.disabled = true; message.className = "message"; message.textContent = "Checking...";
+  try {
+    const r = await askInTurn("/api/answer", { key: form.dataset.key, answers: [...form.querySelectorAll("input")].map(i => i.value) }, text => { message.textContent = text; });
+    message.textContent = r.correct ? "Correct." : r.message;
+    message.classList.add(r.correct ? "good" : "bad");
+    if (r.correct) showFlags({ [form.dataset.key]: r.flag });
+  } catch (error) { message.textContent = error.message; message.classList.add("bad"); }
+  button.disabled = false;
+};
+</script>
+</body>
+</html>
