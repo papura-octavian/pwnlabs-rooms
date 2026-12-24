@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice {{ number }}</title>
+  <link rel="stylesheet" href="/static/room.css">
+</head>
+<body>
+  <main style="max-width: 560px; margin: 64px auto; padding: 0 20px">
+    <h1>Invoice {{ number }}</h1>
+    <p>{{ invoice.client }}</p>
+    <p>{{ invoice.item }}</p>
+    <p>{{ invoice.note }}</p>
+  </main>
+</body>
+</html>

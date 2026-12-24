@@ -1,0 +1,33 @@
+{
+  // Lower-case letters, digits and dashes.
+  "slug": "old-invoices",
+  "title": "Old Invoices",
+
+  // What the student reads first: the situation and the goal, not the steps. A blank line (\n\n) starts a new paragraph.
+  "description": "A small print shop lets every client download their own invoice. The accountant says the first invoice the shop ever wrote is private.\n\nFind out whether that is true.",
+
+  // Category: Web, Ai, Pivoting, Defense, Forensics, Crypto, Reverse, Pwn, Osint. Difficulty: Intro, Easy, Medium, Hard.
+  "category": "Web",
+  // Optional: one short name for what the room is about. Only teachers see it, because it gives the weakness away.
+  "topic": "Access control",
+  "difficulty": "Easy",
+  "points": 20,
+
+  // The port your application listens on. Use one above 1024.
+  "containerPort": 8080,
+
+  // Optional: "usualMemoryMb", the memory one lab really uses, in MB. Teachers see it when they choose rooms.
+  // Without it they see the limit.
+
+  // true when a browser is not enough and the student needs the tools of a Kali machine.
+  "needsKali": false,
+
+  // The container gets every flag as an environment variable: "invoice" becomes PWNLABS_FLAG_INVOICE.
+  "flags": [
+    {
+      "key": "invoice",
+      "title": "The first invoice",
+      "hint": "Look at the address of your own invoice."
+    }
+  ]
+}
