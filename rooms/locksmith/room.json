@@ -1,0 +1,34 @@
+{
+  "slug": "locksmith",
+  "title": "Locksmith",
+  "description": "Four hundred years of locks stand in the glass cases of the Lock Museum. The login of its website was written by the nephew of the director.\n\nRepair it. An inspector tries everything a burglar would: a stolen backup, endless guessing, copied passes. Honest visitors must still be able to register, log in, change their password and log out.",
+  "category": "Defense",
+  "topic": "Login security",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 112,
+  "flags": [
+    {
+      "key": "passwords",
+      "title": "The key cabinet",
+      "hint": "A fast hash is made for files. For passwords there are functions that are slow on purpose and add a random salt. Flask already brings a library that has them."
+    },
+    {
+      "key": "guessing",
+      "title": "The patient burglar",
+      "hint": "Count the wrong tries for each name, with the time. After a few of them refuse for some seconds, even if the password is right. The answer must not tell whether the name exists."
+    },
+    {
+      "key": "sessions",
+      "title": "The visitor's pass",
+      "hint": "A pass has to be random, from a source made for secrets. The server has to forget it at logout, and all passes of a person when the password changes."
+    }
+  ],
+  "companions": [
+    {
+      "name": "target",
+      "image": "pwnlabs/code-runner:latest"
+    }
+  ]
+}

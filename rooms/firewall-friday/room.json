@@ -1,0 +1,23 @@
+{
+  "slug": "firewall-friday",
+  "title": "Firewall Friday",
+  "description": "Last Friday, in the middle of the second act, all seats of the Marlow Theatre were suddenly sold to nobody. A visitor had come in through the network.\n\nTonight is Friday again. Write the list of rules for the firewall: keep the visitor out, and keep the show running. People buy tickets, tablets scan them, the cash desk works.",
+  "category": "Defense",
+  "topic": "Firewalls",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "first",
+      "title": "The first act",
+      "hint": "The first rule that fits decides, and nothing fits by default. You know the address of last Friday."
+    },
+    {
+      "key": "curtain",
+      "title": "Until the curtain falls",
+      "hint": "A list of bad addresses is always one address behind. Turn the list around: who is allowed, and what happens to everybody else? The guest Wi-Fi is not the same as the four tablets."
+    }
+  ]
+}

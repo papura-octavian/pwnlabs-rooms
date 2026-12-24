@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#d9d3c7; --surface:#f7f4ed; --raised:#e9e3d6; --border:#b0a68f; --text:#2a2720; --muted:#665f50; --accent:#8a4b12; --on-accent:#fff; --flag:#8a4b12; --on-flag:#fff3dc; --danger:#a32a1a; --success:#2f6a3c; --radius:3px; --code-keyword:#8034ad; --code-string:#2c6a3c; --code-number:#a8500f; --code-comment:#6b6758; --code-name:#1f4fa4; }
+  .page { max-width:1320px; } .front { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:40px; align-items:center; } h1 { font:600 50px/1.02 Newsreader,serif; } .front svg { width:100%; }
+  .bench { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:32px; margin-top:32px; align-items:start; } .bench .cm-s-room.CodeMirror { height:620px; }
+  .drawer { background:var(--surface); border:1px solid var(--border); border-top:8px solid #8a4b12; padding:16px 20px 18px; } .drawer + .drawer { margin-top:16px; } .drawer h2 { font:600 23px/1.2 Newsreader,serif; } .drawer ul { list-style:none; padding:0; margin-top:8px; } .drawer li { padding:7px 0 7px 26px; border-top:1px solid var(--border); position:relative; } .drawer li::before { content:""; position:absolute; left:2px; top:12px; width:12px; height:12px; border-radius:50%; border:2px solid var(--border); } .drawer li.good::before { background:var(--success); border-color:var(--success); } .drawer li.bad::before { background:var(--danger); border-color:var(--danger); border-radius:2px; } .drawer li.good, .drawer li.bad { color:var(--text); } .drawer li p { color:var(--danger); font-size:14px; }
+  #output:not(:empty) { margin-top:14px; background:#2a2720; color:#f2ecdf; padding:12px 14px; max-height:240px; overflow:auto; } @media (max-width:1000px) { .bench, .front { grid-template-columns:minmax(0,1fr); } .front svg { max-width:260px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="front"><div class="intro"><h1>The Lock Museum has a bad lock</h1><p>Four hundred years of locks stand in the museum's glass cases. The login of its website was written by the nephew of the director. It was never attacked, as far as anybody knows.</p><p>You are the locksmith. Repair <code>login_app.py</code> and send for the inspector, who tries everything a burglar would. Visitors must still be able to register, log in, change their password and log out. The paths, the JSON fields and the <code>X-Session</code> header stay as they are.</p></div>
+    <svg viewBox="0 0 300 190" role="img" aria-label="An old key"><g fill="none" stroke="#8a4b12" stroke-width="16"><circle cx="66" cy="95" r="44"/><path d="M110 95h168M236 95v44M264 95v34"/></g><circle cx="66" cy="95" r="18" fill="#c9a46a"/><path d="M118 82h14v26h-14z" fill="#c9a46a"/></svg></header>
+  <div class="bench">
+    <section><textarea id="code" aria-label="login_app.py">{{ code }}</textarea><p class="actions" style="margin-top:12px"><button id="go" type="button">Send for the inspector</button><button id="reset" type="button" class="quiet">Start again with the nephew's version</button><span id="message" role="status"></span></p><pre id="output" aria-label="What the program printed"></pre></section>
+    <section id="report">
+      {% set text = {"passwords": ("The key cabinet", "Suppose the backup is stolen tonight."), "guessing": ("The patient burglar", "Five wrong tries are human, twenty are not. A lock of three seconds is enough: it makes guessing hopeless and annoys nobody."), "sessions": ("The visitor's pass", "Whoever holds a token is that person, until the token is taken back.")} %}
+      {% for group, names in tests.items() %}<div class="drawer"><h2>{{ text[group][0] }}</h2><p class="muted">{{ text[group][1] }}</p><ul data-group="{{ group }}">{% for name in names %}<li>{{ name }}</li>{% endfor %}</ul></div>{% endfor %}
+      <p class="muted" style="margin-top:14px">Python's standard library and Flask with its library <code>werkzeug</code> are installed.</p></section>
+  </div>
+</main>
+<link rel="stylesheet" href="/static/vendor/codemirror.css"><link rel="stylesheet" href="/static/room.css">
+{% endblock %}
+{% block script %}
+<script src="/static/vendor/codemirror.js"></script><script src="/static/editor.js"></script>
+<script>
+  const first = $("code").value, tests = {{ tests | tojson }}; if (sessionStorage.code) $("code").value = sessionStorage.code;
+  const editor = codeEditor($("code"), { file: "login_app.py", mode: "python", run: go, runLabel: "send for the inspector", check: async code => (await ask("/api/syntax", { code })).problems });
+  editor.on("change", () => { sessionStorage.code = editor.getValue(); });
+  $("reset").onclick = () => editor.setValue(first);
+  let timer;
+  async function go() {
+    $("go").disabled = true; let seconds = 0; const say = () => { $("message").className = ""; $("message").textContent = `The inspector is at the door, ${seconds++} s...`; }; say(); timer = setInterval(say, 1000);
+    try {
+      const answer = await ask("/api/inspect", { code: editor.getValue() }, 90); editor.markSaved();
+      for (const [group, names] of Object.entries(tests)) document.querySelector(`[data-group=${group}]`).replaceChildren(...names.map((name, i) => { const test = answer.results[group]?.[i], li = el("li", test ? test.problem ? "bad" : "good" : "", name); if (test?.problem) li.append(el("p", "", test.problem)); return li; }));
+      $("message").textContent = answer.down ? `Honest visitors have a problem: ${answer.down}` : "The report is on the right."; $("message").className = answer.down ? "bad" : ""; $("output").textContent = answer.output.join("\n"); showFlags(answer.flags);
+    } catch (error) { $("message").textContent = error.message; $("message").className = "bad"; }
+    clearInterval(timer); $("go").disabled = false;
+  }
+  $("go").onclick = go;
+</script>
+{% endblock %}

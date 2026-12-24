@@ -1,0 +1,26 @@
+{
+  "slug": "patch-under-fire",
+  "title": "Patch Under Fire",
+  "description": "ParcelBox lets neighbours leave parcels for each other, and somebody is stealing the pickup codes. This time you are the defender: you get the source code, an editor and a Deploy button, while an attacker keeps robbing the application every few seconds.\n\nFix the code without breaking it. Turning ParcelBox off, or blocking honest visitors, does not count.",
+  "category": "Defense",
+  "topic": "Secure code",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8352,
+  "usualMemoryMb": 98,
+  "flags": [
+    {
+      "key": "first",
+      "title": "First patch",
+      "hint": "Each round shows the exact request that stole a code. Find the route it hits and ask what the code believes about that input."
+    },
+    {
+      "key": "fortress",
+      "title": "Fortress",
+      "hint": "Every attack must fail for five rounds in a row. For each route ask two questions: is the input treated as data, and does this parcel belong to the person asking?"
+    }
+  ],
+  "companions": [
+    { "name": "target", "image": "pwnlabs/code-runner:latest" }
+  ]
+}

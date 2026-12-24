@@ -1,0 +1,24 @@
+{
+  "slug": "leaky-pipeline",
+  "title": "Leaky Pipeline",
+  "description": "Four volunteers keep the timetable of the island ferries. Everybody can read the code, the history and the build logs. This week somebody published a false timetable with the project's own key, and forty people missed the last boat.\n\nFind the secrets that are out in the open and replace them. Then repair the pipeline that tests and publishes every change.",
+  "category": "Defense",
+  "topic": "Leaked secrets",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 41,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "found",
+      "title": "Three open secrets",
+      "hint": "What was deleted in a later commit is still in the earlier one. The build log hides a secret only when it looks exactly like the secret."
+    },
+    {
+      "key": "mended",
+      "title": "A tight pipeline",
+      "hint": "Ask three questions about each step: which secrets can it see, who can start it, and who decides what code it runs?"
+    }
+  ]
+}

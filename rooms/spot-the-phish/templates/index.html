@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#eef3e6; --surface:#fff; --raised:#e0ead1; --border:#c3d1ae; --text:#1f2e1c; --muted:#5a6b52; --accent:#2f6b2f; --on-accent:#fff; --flag:#2f6b2f; --on-flag:#fff; --danger:#a83220; --radius:8px; }
+  .page { max-width:1280px; padding-top:26px; } .top { display:grid; grid-template-columns:64px minmax(0,1fr); gap:18px; align-items:start; } h1 { font:500 34px/1.1 Fredoka,sans-serif; } .top p { margin-top:6px; }
+  .mail { display:grid; grid-template-columns:360px minmax(0,1fr); background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-top:24px; overflow:hidden; min-height:560px; }
+  .list { list-style:none; margin:0; padding:0; border-right:1px solid var(--border); background:#f8faf3; } .list button { width:100%; text-align:left; background:transparent; color:var(--text); border:0; border-bottom:1px solid var(--border); border-radius:0; padding:10px 14px; font-weight:400; display:grid; grid-template-columns:18px minmax(0,1fr) auto; column-gap:8px; }
+  .list button[aria-current=true] { background:#d5e5bd; } .list b, .list span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .list .subject { grid-column:2/-1; } .list .mark { grid-row:1/3; align-self:center; width:14px; height:14px; border-radius:50%; border:2px solid var(--border); } .list .keep { background:#2f6b2f; border-color:#2f6b2f; } .list .stop { background:#c4432e; border-color:#c4432e; border-radius:3px; }
+  .read { min-width:0; display:flex; flex-direction:column; } .head { padding:22px 28px 16px; border-bottom:1px solid var(--border); } .head h2 { font-size:22px; margin-bottom:8px; } .head .from { background:none; color:var(--text); padding:0; font-weight:600; border-bottom:1px dashed var(--muted); border-radius:0; } .head code { display:block; margin-top:6px; font-size:14px; }
+  .text { padding:22px 28px; flex:1; font-size:16px; } .text p + p { margin-top:12px; } .text a { cursor:pointer; text-decoration:underline; overflow-wrap:anywhere; } .file { display:inline-flex; gap:8px; align-items:center; border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-top:16px; font:14px var(--mono); }
+  .where { min-height:30px; padding:5px 28px; background:#26331f; color:#e9f2dc; font:13px/20px var(--mono); overflow-wrap:anywhere; } .judge { border:0; border-top:1px solid var(--border); background:#f8faf3; padding:16px 28px 20px; display:grid; gap:8px; } .judge label { font-weight:400; display:flex; gap:10px; align-items:center; font-size:15px; } .judge label:first-of-type { font-weight:600; }
+  .done { margin-top:18px; } @media (max-width:860px) { .mail { grid-template-columns:minmax(0,1fr); } .list { border-right:0; max-height:270px; overflow-y:auto; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <header class="top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2f6b2f"/><g fill="#eef3e6"><ellipse cx="19" cy="29" rx="5.500" ry="7.500"/><ellipse cx="28" cy="19" rx="5.500" ry="7.500"/><ellipse cx="38" cy="19" rx="5.500" ry="7.500"/><ellipse cx="46" cy="29" rx="5.500" ry="7.500"/><path d="M32 30c8 0 15 9 15 15 0 7-8 6-15 6s-15 1-15-6c0-6 7-15 15-15z"/></g></svg>
+    <div><h1>Fernhill Animal Clinic</h1><p>It is your first morning at the front desk. The person before you opened the wrong mail, and the clinic was closed for a week. Twelve mails are waiting. Some are clumsy but honest, some are very polite and fake. All addresses of the clinic end in <code>@{{ home }}</code>.</p></div></header>
+  <div class="mail">
+    <ul class="list" id="list"></ul>
+    <article class="read"><div class="head"><h2 id="subject"></h2><button type="button" class="from" id="from" aria-expanded="false"></button><code id="address" hidden></code></div><div class="text" id="text"></div>
+      <div class="where" id="where" role="status"></div>
+      <fieldset class="judge"><legend style="padding-top:12px">Your decision</legend><label><input type="radio" name="verdict" value="keep">This mail is honest, keep it</label>{% for key, text in reasons.items() %}<label style="font-weight:400"><input type="radio" name="verdict" value="{{ key }}">Fake. {{ text }}</label>{% endfor %}</fieldset></article>
+  </div>
+  <p class="actions done"><button id="check" type="button">Hand in the sorted mail</button><span id="message" role="status"></span></p>
+</main>
+<script type="application/json" id="data">{{ mails | tojson }}</script>
+{% endblock %}
+{% block script %}
+<script>
+  const mails = JSON.parse($("data").textContent), verdicts = JSON.parse(sessionStorage.verdicts ?? "null") ?? mails.map(() => null), rows = [];
+  let open = 0;
+  mails.forEach((mail, i) => { const item = el("li"), row = el("button"); row.type = "button"; row.append(el("i", "mark"), el("b", "", mail.name), el("span", "muted", mail.time), el("span", "subject", mail.subject)); row.onclick = () => show(i); rows.push(row); item.append(row); $("list").append(item); });
+  function marks() { rows.forEach((row, i) => { row.setAttribute("aria-current", i === open); row.firstChild.className = "mark" + (verdicts[i] ? verdicts[i] === "keep" ? " keep" : " stop" : ""); }); sessionStorage.verdicts = JSON.stringify(verdicts); }
+  function show(i) {
+    open = i; const mail = mails[i]; $("subject").textContent = mail.subject; $("from").textContent = mail.name; $("address").textContent = mail.sender; $("address").hidden = true; $("from").setAttribute("aria-expanded", false); $("where").textContent = "";
+    $("text").replaceChildren(...mail.body.map(line => el("p", "", line)));
+    for (const link of mail.links) { const p = el("p"), a = el("a", "", link.text); a.tabIndex = 0; a.style.color = "var(--accent)"; a.onmouseenter = a.onfocus = () => { $("where").textContent = link.target; }; a.onmouseleave = a.onblur = () => { $("where").textContent = ""; }; a.onclick = () => { $("where").textContent = link.target; }; p.append(a); $("text").append(p); }
+    for (const name of mail.files) $("text").append(el("span", "file", name));
+    document.querySelectorAll("[name=verdict]").forEach(radio => { radio.checked = radio.value === verdicts[i]; }); marks();
+  }
+  $("from").onclick = () => { $("address").hidden = !$("address").hidden; $("from").setAttribute("aria-expanded", !$("address").hidden); };
+  document.querySelectorAll("[name=verdict]").forEach(radio => { radio.onchange = () => { verdicts[open] = radio.value; marks(); }; });
+  $("check").onclick = async () => {
+    const left = verdicts.filter(v => !v).length; if (left) { $("message").textContent = left === 1 ? "One mail has no decision yet." : `${left} mails have no decision yet.`; return; }
+    $("check").disabled = true;
+    try { const answer = await askInTurn("/api/check", { mails: [...verdicts] }, text => { $("message").textContent = text; }); $("message").textContent = answer.message; showFlags(answer.flags); } catch (error) { $("message").textContent = error.message; }
+    $("check").disabled = false;
+  };
+  show(0);
+</script>
+{% endblock %}

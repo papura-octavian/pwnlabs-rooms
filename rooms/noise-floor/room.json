@@ -1,0 +1,24 @@
+{
+  "slug": "noise-floor",
+  "title": "Noise Floor",
+  "description": "A university has one login page and one night watch, who has stopped reading the alerts: too many of them were about somebody who forgot a password after a holiday. Last week two real attacks went by among all that noise.\n\nYou have the logins of one day. Write two alerts, one for each attack. They must ring when it happens and stay silent the rest of the time, also on days you have not seen.",
+  "category": "Defense",
+  "topic": "Detection rules",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "spray",
+      "title": "One against many",
+      "hint": "Counting failures wakes you up for forgetful people. What does somebody do who tries one password on everybody, that a forgetful person never does?"
+    },
+    {
+      "key": "swarm",
+      "title": "Many against one",
+      "hint": "This time no address does anything unusual. Look at the account instead, and count where the tries come from."
+    }
+  ]
+}

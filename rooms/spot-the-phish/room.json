@@ -1,0 +1,23 @@
+{
+  "slug": "spot-the-phish",
+  "title": "Spot the Phish",
+  "description": "It is your first morning at the front desk of the Fernhill Animal Clinic. The person before you opened the wrong mail, and the clinic was closed for a week.\n\nTwelve mails are waiting. Some are clumsy but honest, some are very polite and fake. Sort them, and say what gave the fake ones away.",
+  "category": "Defense",
+  "topic": "Phishing",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "sorted",
+      "title": "A clean inbox",
+      "hint": "Do not judge by the tone. Click the name of the sender to see the address, and point at a link to see where it really goes."
+    },
+    {
+      "key": "reasons",
+      "title": "Why they are fake",
+      "hint": "Each fake mail has exactly one thing wrong with it. If the address and the links are fine, look at the attachment, then at what the mail wants from you."
+    }
+  ]
+}

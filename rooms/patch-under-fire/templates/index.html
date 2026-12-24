@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch Under Fire</title>
+<link rel="stylesheet" href="/static/vendor/codemirror.css">
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  body { height:100vh; }
+  header { padding:16px 22px 14px; }
+  header p { max-width:110ch; margin-top:4px; }
+  h2 { font-size:15px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(400px,470px); border-top:1px solid var(--border); }
+  .work { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto minmax(90px,22%); border-right:1px solid var(--border); background:var(--surface); }
+  .work .editor { border:0; border-radius:0; min-height:0; }
+  .work .CodeMirror { flex:1; height:auto; min-height:0; }
+  .work .actions { padding:9px 13px; border-top:1px solid var(--border); }
+  .refused { color:var(--danger); font-weight:600; }
+  .output { border-top:1px solid var(--border); padding:9px 13px; overflow:auto; }
+  .output h2 { font-size:13px; color:var(--muted); font-weight:400; }
+  aside { overflow:auto; padding:20px 22px 32px; }
+  aside section + section { margin-top:26px; }
+  aside p { font-size:14px; }
+  .streak { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; margin:9px 0; }
+  .streak span { height:7px; background:var(--raised); } .streak span.on { background:var(--success); }
+  .rounds { font-size:13px; margin-top:8px; } .rounds th, .rounds td { padding:5px 8px 5px 0; } .rounds td:first-child { color:var(--muted); }
+  .rounds th button { all:unset; cursor:pointer; color:var(--accent); font-weight:600; } .rounds th button:focus-visible { outline:2px solid var(--accent); }
+  #details { margin-top:10px; } #details p { margin-top:6px; overflow-wrap:anywhere; }
+  @media (max-width:950px) {
+    body { height:auto; } main { display:block; } .work { display:block; border-right:0; } .work .CodeMirror { height:60vh; flex:none; } .output { max-height:200px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Patch Under Fire</h1>
+  <p class="muted">You run ParcelBox, a website where neighbours leave parcels for each other. An attacker is stealing the pickup codes, in four different ways. You cannot take the website down: repair its code here and deploy it while the attacks keep coming.</p>
+</header>
+<main>
+  <div class="work">
+    <textarea id="code" aria-label="Source code of app.py">{{ code }}</textarea>
+    <div class="actions">
+      <button id="deploy">Deploy</button>
+      <button id="reset" class="quiet">Load the original</button>
+      <span id="message" class="muted" role="status"></span>
+    </div>
+    <div class="output"><h2>Output of app.py</h2><pre id="output"></pre></div>
+  </div>
+  <aside>
+    <section>
+      <h2>Clean rounds in a row: <span id="streak">0</span> of {{ needed }}</h2>
+      <div class="streak" id="steps">{% for _ in range(needed) %}<span></span>{% endfor %}</div>
+      <p class="muted">In a clean round every attack fails and the website works for every visitor. A deploy starts the count again.</p>
+      <p id="next">&nbsp;</p>
+    </section>
+    <section>
+      <h2>The attacks</h2>
+      <p class="muted">Select an attack to see the code it goes through.</p>
+      <table class="rounds">
+        <thead><tr><th>Round</th>{% for name, (route, code) in attacks.items() %}<th><button type="button" data-code="{{ code }}" title="{{ route }}">{{ name }}</button></th>{% endfor %}<th>website</th></tr></thead>
+        <tbody id="rounds"><tr><td colspan="6">The first round is about to start.</td></tr></tbody>
+      </table>
+      <div id="details"></div>
+    </section>
+    <section>
+      <h2>What must keep working</h2>
+      <p class="muted">Visitors register, sign in, add a parcel, search their own parcels, and open a parcel and its receipt. Keep the addresses, the field names and the status codes as they are.</p>
+    </section>
+  </aside>
+</main>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="first"><dt>First patch</dt><dd>Stop one of the four attacks while the website works.</dd></div>
+  <div data-flag="fortress"><dt>Fortress</dt><dd>Stop all four, for {{ needed }} rounds in a row.</dd></div>
+</dl>
+<script src="/static/vendor/codemirror.js"></script>
+<script src="/static/room.js"></script>
+<script src="/static/editor.js"></script>
+<script>
+function say(text, className = "muted") { $("message").className = className; $("message").textContent = text; }
+
+const editor = codeEditor($("code"), {
+  file: "app.py", mode: "python", run: deploy, runLabel: "deploy",
+  check: async code => (await ask("/api/check", { code })).problems,
+  onPasteRefused: () => { say("Nothing can be pasted from outside. Write the repair yourself.", "refused"); },
+});
+const attackNames = {{ attacks | list | tojson }}; // in the order of the table
+// Requests and the start-up lines of Flask; what is left are errors and the player's own prints.
+const NOISE = /"(GET|POST) .* HTTP|^ \* (Serving|Debug|Running)|development server|Press CTRL\+C/;
+let shownRound = -1, shownOutput = null, nextRoundAt = null;
+
+function roundRow(r) {
+  const row = el("tr");
+  row.append(el("td", "", r.round));
+  if (r.down) {
+    const cell = el("td", "muted", "not attacked"); cell.colSpan = 4;
+    row.append(cell, el("td", "bad", "down"));
+    return row;
+  }
+  for (const name of attackNames) row.append(el("td", r.attacks[name] ? "bad" : "good", r.attacks[name] ? "robbed" : "stopped"));
+  row.append(el("td", r.problem ? "warn" : "good", r.problem ? "faulty" : "works"));
+  return row;
+}
+
+function details(r) {
+  const parts = [el("h2", "", `Round ${r.round}`)];
+  if (r.down) parts.push(el("p", "bad", `The website is down: ${r.down}`));
+  if (r.problem) parts.push(el("p", "warn", `It fails for ${r.problem}`));
+  const requests = attackNames.map(name => r.attacks[name]).filter(Boolean);
+  if (requests.length) parts.push(el("p", "muted", "The code was stolen with:"), el("pre", "", requests.join("\n")));
+  if (r.clean) parts.push(el("p", "good", "Nothing was stolen and everything works."));
+  return parts;
+}
+
+async function refresh() {
+  let state;
+  try { state = await ask("/api/state"); } catch (error) { say(error.message); return; }
+  nextRoundAt = Date.now() + state.nextRoundIn * 1000;
+  showFlags(state.flags);
+  // Only what changed is drawn again, so text on the page can be selected.
+  if (state.history.length && state.round !== shownRound) {
+    shownRound = state.round;
+    $("rounds").replaceChildren(...state.history.slice(0, 8).map(roundRow));
+    $("details").replaceChildren(...details(state.history[0]));
+  }
+  $("streak").textContent = Math.min(state.streak, $("steps").children.length);
+  [...$("steps").children].forEach((step, i) => step.classList.toggle("on", i < state.streak));
+  const output = state.output.map(line => line.replace(/\x1b\[[\d;]*m/g, "")).filter(line => !NOISE.test(line)).join("\n") || "Running. Errors appear here.";
+  if (output !== shownOutput) {
+    $("output").textContent = shownOutput = output;
+    $("output").parentElement.scrollTop = 1e6; // the last line of a traceback says what went wrong
+  }
+}
+
+async function deploy() {
+  if ($("deploy").disabled) return;
+  $("deploy").disabled = true; say("Deploying...");
+  try {
+    const result = await ask("/api/deploy", { code: editor.getValue() }, 60);
+    editor.markSaved();
+    say(result.running ? "Deployed. A new round has started." : "app.py stopped. The reason is in its output, below.");
+  } catch (error) { say(error.message); }
+  $("deploy").disabled = false;
+  refresh();
+}
+
+$("deploy").onclick = deploy;
+$("reset").onclick = async () => {
+  try {
+    editor.setValue((await ask("/api/original")).code);
+    say("This is the original. Ctrl+Z brings your version back.");
+  } catch (error) { say(error.message); }
+};
+for (const button of document.querySelectorAll("[data-code]")) button.onclick = () => {
+  const line = editor.getValue().split("\n").findIndex(text => text.startsWith(button.dataset.code));
+  if (line < 0) { say(`${button.dataset.code} is no longer in your code.`); return; }
+  editor.setCursor({ line, ch: 0 });
+  editor.scrollTo(null, editor.charCoords({ line, ch: 0 }, "local").top - 20);
+  editor.focus();
+};
+window.onbeforeunload = event => { if (!editor.isSaved()) event.preventDefault(); };
+setInterval(() => {
+  if (nextRoundAt === null) return;
+  const seconds = Math.max(0, Math.round((nextRoundAt - Date.now()) / 1000));
+  const text = seconds ? `The next round starts in ${seconds} s.` : "A round is being played.";
+  if ($("next").textContent !== text) $("next").textContent = text;
+}, 500);
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

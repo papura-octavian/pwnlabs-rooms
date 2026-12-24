@@ -1,0 +1,23 @@
+{
+  "slug": "dependency-hell",
+  "title": "Dependency Hell",
+  "description": "The ticket kiosk of the planetarium has run for three years without an update, because the last person who tried one had to stay until midnight. This morning the city sent a list of known holes, and five of its six libraries are on it.\n\nThe doors open at eight. Choose versions that have no known holes, that fit together, and with which the kiosk still works.",
+  "category": "Defense",
+  "topic": "Supply chain",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "clean",
+      "title": "No known holes",
+      "hint": "The newest version of everything does not fit together. Start with the list of holes, take the lowest version that repairs each one, and then look at what those versions need."
+    },
+    {
+      "key": "opening",
+      "title": "Doors open at eight",
+      "hint": "Read the note of each version you chose: names of functions change. And when a version appears in the middle of the night, look at who published it."
+    }
+  ]
+}

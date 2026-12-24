@@ -1,0 +1,24 @@
+{
+  "slug": "pattern-match",
+  "title": "Pattern Match",
+  "description": "Two families of infected files are going around a print shop and nobody has a detector for them. Compare the samples, find what each family has in common and describe it in a YARA rule.\n\nYour rules are then tested on files you have never seen. Catching everything is easy; catching only the right ones is the job. No YARA experience needed: the room explains the language. The files are harmless imitations.",
+  "category": "Defense",
+  "topic": "Detection rules",
+  "difficulty": "Easy",
+  "points": 30,
+  "containerPort": 8356,
+  "usualMemoryMb": 37,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "magpie",
+      "title": "Magpie",
+      "hint": "List the readable text of all four samples and keep what they share. Then look for the same text in the clean files. One copy stores its text with a zero byte after every letter."
+    },
+    {
+      "key": "cuckoo",
+      "title": "Cuckoo",
+      "hint": "Put the last 64 bytes of the four samples under each other. The block moves around and its middle does not always have the same length."
+    }
+  ]
+}

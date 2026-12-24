@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Match</title>
+<link rel="stylesheet" href="/static/vendor/codemirror.css">
+<link rel="stylesheet" href="/static/room.css">
+<style>
+  .result p { font-size:14px; padding:3px 0; } .result { margin-top:14px; }
+  .syntax td:first-child { font-family:var(--mono); font-size:13px; white-space:nowrap; }
+  @media (max-width:900px) { .syntax td:first-child { white-space:normal; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Pattern Match</h1>
+    <p>You work in a virus lab. Two viruses, Magpie and Cuckoo, are going around a print shop, and the scanner does not know them yet.</p>
+    <p>A scanner finds a virus by its signature: something that is in every infected file and tells it apart from the clean ones. Find a signature for each virus and write it as a YARA rule. Your rule is then tried on files you have never seen.</p>
+  </div>
+
+  <section class="part split">
+    <div class="stack">
+      <h2>1. Get the files</h2>
+      <p><a class="button" href="/samples.zip">Download samples.zip</a></p>
+      <table>
+        <tr><td class="mono">magpie/</td><td>4 files infected with Magpie</td></tr>
+        <tr><td class="mono">cuckoo/</td><td>4 files infected with Cuckoo</td></tr>
+        <tr><td class="mono">clean/</td><td>8 normal files, to check that your rule leaves them alone</td></tr>
+        <tr><td class="mono">README.txt</td><td>what the files are, and which tools read them</td></tr>
+      </table>
+      <p>The files end in <code>.prn</code>. That is a print job, not a document: an editor shows gibberish, and that is normal. They are harmless imitations.</p>
+    </div>
+    <div class="stack">
+      <h3>What makes a good signature</h3>
+      <p>Say these are the texts inside three files:</p>
+      <table>
+        <tr><th>virus-1</th><th>virus-2</th><th>a clean file</th></tr>
+        <tr><td class="mono">xK9f&nbsp;w</td><td class="mono">Qp2z!m</td><td class="mono">invoice</td></tr>
+        <tr><td class="mono">hello</td><td class="mono">hello</td><td class="mono">hello</td></tr>
+        <tr><td class="mono">banana-server</td><td class="mono">banana-server</td><td></td></tr>
+      </table>
+      <p>The first row is chance: different in every file. <code>hello</code> is in the clean file too, so it would cause false alarms. <code>banana-server</code> is the signature. If every single clue also turns up in a clean file, ask for two of them together.</p>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>2. Magpie leaves readable text</h2>
+    <div class="split" style="margin-top:14px">
+      <div class="stack">
+        <p>Every infected copy carries the same words somewhere between the random bytes. Not all of them store those words in the same way.</p>
+      </div>
+      <div data-family="magpie">
+        <textarea aria-label="Rule for Magpie">rule Magpie {
+    strings:
+        $a = "text to look for"
+    condition:
+        $a
+}</textarea>
+        <div class="actions" style="margin-top:12px"><button>Test the rule</button></div>
+        <div class="result" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>3. Cuckoo leaves only bytes</h2>
+    <div class="split" style="margin-top:14px">
+      <div class="stack">
+        <p>There is no text to find. Cuckoo hides a small block near the end of the file. Part of the block never changes, and part of it is different in every copy.</p>
+      </div>
+      <div data-family="cuckoo">
+        <textarea aria-label="Rule for Cuckoo">rule Cuckoo {
+    strings:
+        $a = { 00 11 22 33 }
+    condition:
+        $a
+}</textarea>
+        <div class="actions" style="margin-top:12px"><button>Test the rule</button></div>
+        <div class="result" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part split">
+    <div class="stack">
+      <h2>How to write a YARA rule</h2>
+      <p>Under <code>strings</code> you name what to look for. Under <code>condition</code> you say when the file counts as infected. This rule finds holiday postcards:</p>
+      <pre class="source">rule Postcard {
+    strings:
+        $greeting = "Wish you were here" nocase
+        $sender   = "Love, Grandma" ascii wide
+        $stamp    = { 50 4F [2-4] 54 }
+    condition:
+        $stamp and ($greeting or $sender)
+}</pre>
+      <p><a href="https://yara.readthedocs.io/en/stable/writingrules.html" target="_blank" rel="noopener">The full language, in the YARA documentation</a></p>
+    </div>
+    <table class="syntax">
+      <tr><td>"text"</td><td>Exactly this text. Write a backslash twice: <code>"C:\\temp"</code>.</td></tr>
+      <tr><td>nocase</td><td>After a text: capital or small letters, both count.</td></tr>
+      <tr><td>ascii wide</td><td>After a text: find it stored normally and also stored wide. Without these words only the normal form is found.</td></tr>
+      <tr><td>{ 50 4F 54 }</td><td>These bytes, written in hexadecimal.</td></tr>
+      <tr><td>{ 50 ?? 54 }</td><td><code>??</code> stands for any one byte.</td></tr>
+      <tr><td>{ 50 [2-4] 54 }</td><td>Between 2 and 4 bytes of anything.</td></tr>
+      <tr><td>and, or, not</td><td>Combine the names in the condition.</td></tr>
+    </table>
+  </section>
+</div>
+<dl id="flags" class="flags" aria-label="Flags" aria-live="polite">
+  <div data-flag="magpie"><dt>Magpie</dt><dd>Your rule catches every Magpie file and nothing else.</dd></div>
+  <div data-flag="cuckoo"><dt>Cuckoo</dt><dd>Your rule catches every Cuckoo file and nothing else.</dd></div>
+</dl>
+<script src="/static/vendor/codemirror.js"></script>
+<script src="/static/room.js"></script>
+<script src="/static/editor.js"></script>
+<script>
+showFlags({{ found | tojson }});
+for (const box of document.querySelectorAll("[data-family]")) {
+  const button = box.querySelector("button"), out = box.querySelector(".result"), family = box.dataset.family;
+  const editor = codeEditor(box.querySelector("textarea"), { file: `${family}.yar`, mode: "yara", run: test, runLabel: "test" });
+  editor.setSize(null, 220);
+
+  async function test() {
+    if (button.disabled) return;
+    button.disabled = true; out.replaceChildren(el("p", "muted", "Testing..."));
+    try {
+      const r = await ask("/api/test", { family, rule: editor.getValue() }, 60);
+      editor.markSaved();
+      const missed = r.visible.filter(v => v.expected && !v.matched).map(v => v.file);
+      const wrong = r.visible.filter(v => !v.expected && v.matched).map(v => v.file);
+      const lines = [];
+      if (missed.length) lines.push(el("p", "bad", `Missed: ${missed.join(", ")}. Infected, but the rule does not find them.`));
+      if (wrong.length) lines.push(el("p", "bad", `False alarm: ${wrong.join(", ")}. Not ${box.querySelector("textarea").getAttribute("aria-label").split(" ").pop()}, but the rule reports them.`));
+      if (!missed.length && !wrong.length) lines.push(el("p", "good", "Correct for all 16 files you have."));
+      const good = r.caught === r.infected && !r.falseAlarms;
+      lines.push(el("p", good ? "good" : "", `New files: ${r.caught} of ${r.infected} infected files found, ${r.falseAlarms} false alarms in ${r.others} others.`));
+      if (r.flag) showFlags({ [family]: r.flag });
+      out.replaceChildren(...lines);
+    } catch (error) { out.replaceChildren(el("p", "error", error.message)); }
+    button.disabled = false;
+  }
+  button.onclick = test;
+}
+</script>
+</body>
+</html>

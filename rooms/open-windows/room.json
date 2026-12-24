@@ -1,0 +1,18 @@
+{
+  "slug": "open-windows",
+  "title": "Open Windows",
+  "description": "A bakery sells cakes online. Its server was set up on a Friday, ten minutes before closing time. It works for customers and for the office. It works for everybody who walks past, too.\n\nEvery dangerous setting is an open window. Repair the settings file, let a night pass and see who came in. In the morning the bakery must still be able to work.",
+  "category": "Defense",
+  "topic": "Hardening",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "flags": [
+    {
+      "key": "closed",
+      "title": "A quiet night",
+      "hint": "Go through the file line by line and ask: who needs this? The story of each night tells you what the burglar used, and the comments tell you what the bakery needs."
+    }
+  ]
+}

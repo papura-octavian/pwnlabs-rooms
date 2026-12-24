@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#232a4d; --surface:#1a203d; --raised:#2f3863; --border:#475086; --text:#f3eee2; --muted:#b1b6d6; --accent:#ffcf6b; --on-accent:#2a2006; --flag:#ffcf6b; --on-flag:#2a2006; --danger:#ffae9f; --radius:4px; }
+  .page { max-width:1240px; } h1 { font:600 44px/1.05 Newsreader,serif; } .work { display:grid; grid-template-columns:minmax(0,430px) minmax(0,1fr); gap:44px; margin-top:34px; align-items:start; } .house { position:sticky; top:20px; } .house svg { width:100%; display:block; }
+  .pane { fill:#3a4576; transition:fill .4s; } .open .pane { fill:#ffcf6b; } .shutter { fill:#58703f; transition:transform .5s; transform-box:fill-box; } .open .shutter.l { transform:translateX(-82%); } .open .shutter.r { transform:translateX(82%); } .house text { font:600 11px var(--sans); fill:#4b3a2c; text-anchor:middle; }
+  #config { min-height:560px; font-size:14px; line-height:1.6; tab-size:2; } .night { list-style:none; padding:0; margin-top:16px; } .night li { padding:10px 0; border-top:1px solid var(--border); max-width:none; } .night b { color:var(--accent); } .night .harm b { color:var(--danger); }
+  @media (max-width:900px) { .work { grid-template-columns:minmax(0,1fr); } .house { position:static; max-width:360px; } } @media (prefers-reduced-motion:reduce) { .shutter,.pane { transition:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>The bakery at number 443</h1><p>The bakery sells cakes online. Its server was set up on a Friday, ten minutes before closing time, and everything works: customers order, the office prints the lists, photos turn into cakes. It works for everybody who walks past, too.</p><p>This is the settings file of the server. Every dangerous setting is an open window of the house. Repair the file, then let a night pass and see who came in. Customers and the office must still be able to do their work in the morning.</p></div>
+  <div class="work">
+    <div class="house"><svg viewBox="0 0 430 520" role="img" aria-label="The house, with one window for each setting" id="house">
+      <circle cx="378" cy="52" r="26" fill="#f3eee2"/><path d="M40 170 215 40l175 130z" fill="#8c3f34"/><path d="M58 165h314v340H58z" fill="#d9b48b"/><path d="M58 392h314v14H58z" fill="#b98f66"/><path d="M0 505h430v15H0z" fill="#131833"/>
+      {% set spots = [(80,190),(180,190),(280,190),(80,290),(180,290),(280,290),(180,95),(84,416),(284,416)] %}{% set order = [0,1,2,3,4,5,6,7,8] %}
+      {% for name in names %}{% set x, y = spots[loop.index0] %}<g data-window="{{ name }}" class="open"><rect x="{{ x }}" y="{{ y }}" width="70" height="62" fill="#4b3a2c"/><rect class="pane" x="{{ x + 5 }}" y="{{ y + 5 }}" width="60" height="52"/><path d="M{{ x + 35 }} {{ y + 5 }}v52" stroke="#4b3a2c" stroke-width="3"/><rect class="shutter l" x="{{ x + 4 }}" y="{{ y + 4 }}" width="31" height="54"/><rect class="shutter r" x="{{ x + 35 }}" y="{{ y + 4 }}" width="31" height="54"/><text x="{{ x + 35 }}" y="{{ y + 77 }}" {% if name == "Attic" %}style="fill:#f3eee2"{% endif %}>{{ name }}</text></g>{% endfor %}
+      <path d="M184 418h62v87h-62z" fill="#5d3b2c"/><circle cx="236" cy="464" r="4" fill="#ffcf6b"/><path d="M168 408h94l-9-14h-76z" fill="#f3eee2"/></svg></div>
+    <div><label for="config">server.conf</label><textarea id="config" spellcheck="false" autocomplete="off" style="margin-top:6px">{{ config }}</textarea>
+      <p class="actions" style="margin-top:12px"><button id="night" type="button">Save and let a night pass</button><button id="reset" type="button" class="quiet">Back to the first version</button></p>
+      <ul class="night" id="story" aria-live="polite"></ul></div>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const first = $("config").value; if (sessionStorage.config) $("config").value = sessionStorage.config;
+  $("config").oninput = () => { sessionStorage.config = $("config").value; };
+  $("reset").onclick = () => { $("config").value = first; delete sessionStorage.config; };
+  const line = (title, text, kind) => { const li = el("li", kind); li.append(el("b", "", title + ". "), text); return li; };
+  $("night").onclick = async () => {
+    $("night").disabled = true; $("story").replaceChildren(el("li", "muted", "It gets dark..."));
+    try {
+      const night = await ask("/api/night", { config: $("config").value });
+      for (const w of night.windows) document.querySelector(`[data-window="${w.name}"]`).classList.toggle("open", w.open);
+      const lines = [...night.broken.map(text => line("In the morning", text, "harm")), ...night.windows.filter(w => w.open).map(w => line(w.name, w.story))];
+      $("story").replaceChildren(...(lines.length ? lines : [line("Morning", "The burglar walked around the house twice and went home. The first customer orders a cake at 7:02.")])); showFlags(night.flags);
+    } catch (error) { $("story").replaceChildren(el("li", "error", error.message)); }
+    $("night").disabled = false;
+  };
+</script>
+{% endblock %}
