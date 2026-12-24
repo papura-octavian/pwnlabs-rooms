@@ -1,0 +1,83 @@
+<div class="intro">
+<h1>Make a room</h1>
+<p>A room is a folder with a small application, a Dockerfile and a text file that describes it. The template is a room that already works. Change it into yours.</p>
+</div>
+<div class="with-contents">
+<div class="guide">
+<section id="template">
+{download}
+<h2 class="next">What is in the template</h2>
+<p>Old Invoices: a print shop where you can read somebody else's invoice. Open a file to see it.</p>
+{files}
+</section>
+
+<section id="steps">
+<h2>From the template to your room</h2>
+<ol class="way">
+<li><h3>Think of the place and the mistake</h3><p>A shop, a clinic, a program. The mistake should be one a real developer could make, and it should be possible to find it from the page alone.</p></li>
+<li><h3>Write the application</h3><p>Any language that runs in a container. The example is Python with Flask. Each flag comes in an environment variable: the flag with the key <code>invoice</code> is <code>PWNLABS_FLAG_INVOICE</code>. Every student gets other values, so never write one in the code.</p></li>
+<li><h3>Describe it in <code>room.json</code></h3><p>The description sets the scene and the goal, without naming the weakness. A hint points in a direction and gives no steps.</p></li>
+<li><h3>Solve it with <code>solve.py</code></h3><p>It gets the address of a running copy, attacks it like a student would and prints every flag. It is optional, but with it pwnlabs can prove that the room can be solved.</p></li>
+<li><h3>Try it</h3><p>First on your computer:</p>
+<pre tabindex="0"><code>pip install flask requests
+python app.py
+python solve.py http://127.0.0.1:8080</code></pre>
+<p>Then zip the folder and press <b>Upload a room</b> on the Rooms page of pwnlabs. The server builds it, starts it with the limits of a lab and runs <code>solve.py</code> twice. If something fails, you see what it wrote.</p></li>
+</ol>
+</section>
+
+<section id="limits">
+<h2>What a lab allows</h2>
+<div class="wide"><table>
+<tbody>
+<tr><td>Files</td><td>Read-only, except <code>/tmp</code>, which has 16 MB.</td></tr>
+<tr><td>Memory</td><td>128 MB for the room, and as much for each extra machine.</td></tr>
+<tr><td>Rights</td><td>A normal user without special rights. The port is above 1024.</td></tr>
+<tr><td>Internet</td><td>None while the room runs. Install everything in the Dockerfile.</td></tr>
+<tr><td>Way in</td><td>Only the port in <code>room.json</code>.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="fields">
+<h2>Every field of <code>room.json</code></h2>
+<div class="wide"><table>
+<thead><tr><th>Field</th><th>What to write</th></tr></thead>
+<tbody>
+<tr><td><code>slug</code></td><td>The short name, as in the address: lower-case letters, digits and dashes, at most 40.</td></tr>
+<tr><td><code>title</code></td><td>The name students see.</td></tr>
+<tr><td><code>description</code></td><td>The story and the goal. <code>\n\n</code> starts a new paragraph.</td></tr>
+<tr><td><code>category</code></td><td>One of {categories}.</td></tr>
+<tr><td><code>difficulty</code></td><td>One of {levels}.</td></tr>
+<tr><td><code>points</code></td><td>For the whole room.</td></tr>
+<tr><td><code>containerPort</code></td><td>The port the application listens on.</td></tr>
+<tr><td><code>flags</code></td><td>For each one a <code>key</code>, a <code>title</code> and a <code>hint</code>.</td></tr>
+<tr><td><code>topic</code></td><td>Optional. The weakness in a few words, such as "Access control". Students never see it in pwnlabs.</td></tr>
+<tr><td><code>startingAccount</code></td><td>Optional. A <code>username</code> and <code>password</code> the student is given.</td></tr>
+<tr><td><code>needsKali</code></td><td>Optional. <code>true</code> when a browser is not enough.</td></tr>
+<tr><td><code>usesAi</code></td><td>Optional. <code>true</code> when the room talks to the AI model of the server.</td></tr>
+<tr><td><code>companions</code></td><td>Optional. More machines, each in <code>companions/&lt;folder&gt;/</code> with its own Dockerfile. The Files of <a href="../night-shift/">Night Shift</a> show how.</td></tr>
+<tr><td><code>usualMemoryMb</code></td><td>Optional. The memory one lab really uses.</td></tr>
+<tr><td><code>version</code></td><td>Optional, 1 without it. Raise it when you change a published room, and teachers are offered the update.</td></tr>
+<tr><td><code>author</code></td><td>Optional. The name shown here.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="assistant">
+<h2>Let an AI assistant write the first version</h2>
+<p>Open the folder of the template in a coding assistant and send this text, with your idea at the end. Read what it made and solve it yourself before you give it to a class.</p>
+<button type="button" class="copy" data-from="prompt" hidden>Copy the text</button>
+<pre class="prompt" id="prompt" tabindex="0">{prompt}</pre>
+</section>
+
+<section id="publish">
+<h2>Publish it here</h2>
+<p>Then every teacher with pwnlabs finds it in the Store. You need a GitHub account.</p>
+<ol class="way">
+<li><h3>Put the folder in <code>rooms/</code></h3><p><a href="{repository}/fork">Fork the repository</a> and add your room as <code>rooms/&lt;slug&gt;/</code>.</p></li>
+<li><h3>Add two files</h3><p><code>cover.webp</code>, a picture of the first page, 1200 by 675. And a <code>README.md</code> of its own in place of the one from the template: how the room works and how it is solved, step by step.</p></li>
+<li><h3>Open a pull request</h3><p>GitHub checks that nothing is missing. Then the room is read and solved by hand before it is accepted. Accepted rooms are under the MIT license, with your name as the author.</p></li>
+</ol>
+</section>
+</div>
+<ul class="contents"><li><a href="#template">What is in the template</a></li><li><a href="#steps">From the template to your room</a></li><li><a href="#limits">What a lab allows</a></li><li><a href="#fields">Every field of room.json</a></li><li><a href="#assistant">Let an AI assistant write the first version</a></li><li><a href="#publish">Publish it here</a></li></ul>
+</div>

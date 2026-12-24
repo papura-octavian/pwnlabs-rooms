@@ -1,4 +1,5 @@
 """Checks the rooms and makes the store that pwnlabs reads: a zip and a picture for each room, and index.json.
+The website around them comes from tools/pages.py.
 
     python tools/pack.py                  into site/
     python tools/pack.py --live <url>     also stops when a published room changed and its version did not
@@ -7,7 +8,6 @@ Set RoomStore:Index of pwnlabs to site/index.json to try the rooms before they a
 """
 import argparse
 import hashlib
-import html
 import json
 import pathlib
 import re
@@ -17,9 +17,11 @@ import urllib.error
 import urllib.request
 import zipfile
 
+import pages
+from build import read
+
 ROOT = pathlib.Path(__file__).parent.parent
-ROOMS, SITE = ROOT / "rooms", ROOT / "site"
-REPOSITORY = "https://github.com/papura-octavian/pwnlabs-rooms"
+ROOMS, SITE, TEMPLATE = ROOT / "rooms", ROOT / "site", ROOT / "template"
 
 CATEGORIES = ("Web", "Ai", "Pivoting", "Defense", "Forensics", "Crypto", "Reverse", "Pwn", "Osint")
 LEVELS = ("Intro", "Easy", "Medium", "Hard")
@@ -38,6 +40,7 @@ def problems(folder: pathlib.Path, room: dict) -> list[str]:
 
     need(room.get("slug") == folder.name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", folder.name) and len(folder.name) <= 40,
          "slug must be the name of the folder: at most 40 lower-case letters, digits and dashes")
+    need(folder.name not in pages.RESERVED, "this slug is the name of a page of the website")
     for key in ("title", "description", "containerPort", "points"):
         need(bool(room.get(key)), f"{key} is missing")
     need(room.get("category") in CATEGORIES, f"category must be one of {', '.join(CATEGORIES)}")
@@ -55,15 +58,19 @@ def problems(folder: pathlib.Path, room: dict) -> list[str]:
     return found
 
 
-def pack(folder: pathlib.Path, target: pathlib.Path) -> None:
+def packed(folder: pathlib.Path) -> list[str]:
+    left_out = () if folder == TEMPLATE else NOT_PACKED
+    names = (file.relative_to(folder).as_posix() for file in folder.rglob("*") if file.is_file() and "__pycache__" not in file.parts)
+    return sorted(name for name in names if name not in left_out)
+
+
+def pack(folder: pathlib.Path, target: pathlib.Path, inside: str = "") -> None:
     """The same files always give the same zip: no compression, no dates, a fixed order."""
     with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as archive:
-        for file in sorted(folder.rglob("*"), key=lambda file: file.relative_to(folder).as_posix()):
-            name = file.relative_to(folder).as_posix()
-            if file.is_file() and name not in NOT_PACKED and "__pycache__" not in file.parts:
-                entry = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-                entry.create_system = 3
-                archive.writestr(entry, file.read_bytes())
+        for name in packed(folder):
+            entry = zipfile.ZipInfo(inside + name, (2026, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            archive.writestr(entry, (folder / name).read_bytes())
 
 
 def describe(room: dict, package: pathlib.Path) -> dict:
@@ -89,27 +96,20 @@ def published(url: str) -> dict[str, dict]:
         raise
 
 
-def page(index: list[dict]) -> str:
-    rooms = "\n".join(
-        f'<li><a href="{REPOSITORY}/tree/main/rooms/{room["slug"]}"><img src="{room["image"]}" alt="" loading="lazy" width="1200" height="675">'
-        f'<strong>{html.escape(room["title"])}</strong></a><span>{room["category"]}, {room["difficulty"].lower()}, {room["points"]} points</span></li>'
-        for room in index)
-    return (pathlib.Path(__file__).parent / "page.html").read_text(encoding="utf-8").replace("{count}", str(len(index))) \
-        .replace("{repository}", REPOSITORY).replace("{rooms}", rooms)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", help="the address of the published index.json")
     live = parser.parse_args().live
     before = published(live) if live else {}
 
-    shutil.rmtree(SITE, ignore_errors=True)
-    SITE.mkdir()
+    # Emptied, not deleted: Windows refuses that while a local web server shows the folder.
+    SITE.mkdir(exist_ok=True)
+    for old in SITE.iterdir():
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
     index, wrong = [], []
     for folder in sorted(folder for folder in ROOMS.iterdir() if folder.is_dir()):
         try:
-            room = json.loads((folder / "room.json").read_text(encoding="utf-8"))
+            room = read(folder)
         except (OSError, ValueError) as error:
             wrong.append(f"{folder.name}: room.json cannot be read: {error}")
             continue
@@ -128,7 +128,9 @@ def main() -> int:
         print("\n".join(wrong), file=sys.stderr)
         return 1
     (SITE / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    (SITE / "index.html").write_text(page(index), encoding="utf-8", newline="\n")
+    (SITE / "make-a-room").mkdir()
+    pack(TEMPLATE, SITE / "make-a-room" / "pwnlabs-room-template.zip", "my-room/")
+    pages.write(SITE, index, ROOMS, TEMPLATE, packed)
     print(f"{len(index)} rooms in {SITE}")
     return 0
 
