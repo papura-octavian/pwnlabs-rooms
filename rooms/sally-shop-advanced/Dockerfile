@@ -13,6 +13,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# The database shell: whoever gets into the server expects it next to a .db file.
+RUN apk add --no-cache sqlite
+
 COPY app.py config.py leaked_git.py templates.py ./
 
 # Flag "server": the app writes it to /tmp/flag.txt at startup (the root filesystem is

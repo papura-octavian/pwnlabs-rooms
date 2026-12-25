@@ -10,6 +10,7 @@
   "containerPort": 8350,
   "usualMemoryMb": 37,
   "needsKali": true,
+  "version": 2,
   "flags": [
     {
       "key": "history",
