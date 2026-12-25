@@ -19,7 +19,7 @@
   // Optional: "usualMemoryMb", the memory one lab really uses, in MB. Teachers see it when they choose rooms.
   // Without it they see the limit.
 
-  // true when a browser is not enough and the student needs the tools of a Kali machine.
+  // true when the room is made for the tools of a Kali machine. It is advice for the student: the lab still opens in a browser.
   "needsKali": false,
 
   // Optional, for a room that talks to an AI model: "usesAi": true and "aiModel", the model in Ollama you tested it

@@ -53,7 +53,7 @@ python solve.py http://127.0.0.1:8080</code></pre>
 <tr><td><code>flags</code></td><td>For each one a <code>key</code>, a <code>title</code> and a <code>hint</code>.</td></tr>
 <tr><td><code>topic</code></td><td>Optional. The weakness in a few words, such as "Access control". Students never see it in pwnlabs.</td></tr>
 <tr><td><code>startingAccount</code></td><td>Optional. A <code>username</code> and <code>password</code> the student is given.</td></tr>
-<tr><td><code>needsKali</code></td><td>Optional. <code>true</code> when a browser is not enough.</td></tr>
+<tr><td><code>needsKali</code></td><td>Optional. <code>true</code> when the room is made for the tools of Kali. It is advice: the lab still opens in a browser.</td></tr>
 <tr><td><code>usesAi</code></td><td>Optional. <code>true</code> when the room talks to an AI model. The server gives it the address in <code>PWNLABS_AI_URL</code> and the name in <code>PWNLABS_AI_MODEL</code>.</td></tr>
 <tr><td><code>aiModel</code></td><td>Needed next to <code>usesAi</code>: the model in <a href="https://ollama.com/library">Ollama</a> you tested the room with, for example <code>"qwen3.5:9b"</code>. pwnlabs downloads it with the room. A teacher can choose another one, and pwnlabs then runs <code>solve.py</code> with it first.</td></tr>
 <tr><td><code>companions</code></td><td>Optional. More machines, each in <code>companions/&lt;folder&gt;/</code> with its own Dockerfile. The Files of <a href="../night-shift/">Night Shift</a> show how.</td></tr>
