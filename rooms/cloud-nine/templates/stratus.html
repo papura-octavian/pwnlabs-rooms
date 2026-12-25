@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Stratus documentation{% endblock %}
+{% block style %}
+  :root { color-scheme:light; --bg:#f3f5f7; --surface:#fff; --raised:#e6eaef; --border:#c2ccd6; --text:#1b2733; --muted:#5a6775; --accent:#2b6a4f; --on-accent:#fff; --flag:#2b6a4f; --on-flag:#fff; --danger:#b4332f; --radius:5px; }
+  h1 { font:600 40px/1.1 Fredoka,sans-serif; } h2 { font:600 22px/1.2 Fredoka,sans-serif; margin:34px 0 10px; } .lead { max-width:70ch; }
+  table td:first-child { font-family:var(--mono); font-size:13px; white-space:nowrap; } .pre { background:#101a24; color:#d6e4ef; padding:14px 16px; border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); margin-top:12px; }
+  .back { display:inline-block; margin-bottom:10px; }
+{% endblock %}
+{% block body %}
+<main class="page stack">
+  <a class="back" href="/">&larr; Cloud Nine</a>
+  <h1>Stratus for developers</h1>
+  <p class="lead">Stratus is our cloud. Everything in it belongs to one account and is reached at one address, <code>/stratus/api</code>, with a key. A key is a pair <code>&lt;key&gt;:&lt;secret&gt;</code>; a key that a machine is given for a role also has a <code>:&lt;token&gt;</code>.</p>
+
+  <h2>Who may do what</h2>
+  <p>Every user and every role has a policy: a list of <code>Allow</code> statements over actions and resources. Nothing is allowed unless a statement allows it, and a single <code>Deny</code> always wins. A machine that runs in Stratus receives a short-lived key for its role from its own metadata, at <code>169.254.169.254</code>, which no other machine can reach.</p>
+  <p>A <b>function</b> runs a few steps as a role you choose. To create one you must be allowed to <code>identity:PassRole</code> on that role, so that nobody lends themselves the rights of a role they may not use.</p>
+
+  <h2>The program</h2>
+  <p>Download <a href="/stratus/stratus.py">stratus.py</a> and point it at the cloud:</p>
+  <div class="pre">export STRATUS_URL=THIS-SITE
+export STRATUS_KEY=SKEY...  STRATUS_SECRET=...  STRATUS_TOKEN=...   # a token only for a role
+
+python3 stratus.py identity:WhoAmI
+python3 stratus.py storage:ListObjects bucket=site-pictures
+python3 stratus.py functions:Create name=my-job role=some-role steps='[{"action":"identity:WhoAmI"}]'</div>
+
+  <h2>Actions</h2>
+  <div class="tbl"><table><thead><tr><th>Action</th><th>Needs</th></tr></thead><tbody>
+    {% for action, needs in actions.items() %}<tr><td>{{ action }}</td><td>{{ needs | join(", ") or "—" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="muted">For an object, pass <code>bucket</code> and <code>key</code>; add <code>version</code> to read an old one of a bucket that keeps versions. <code>on</code> and resources in a policy use <code>*</code> for anything.</p>
+</main>
+{% endblock %}

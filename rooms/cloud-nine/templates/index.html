@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#eaf2f8; --surface:#fff; --raised:#d8e7f3; --border:#a9c7df; --text:#123049; --muted:#4e6b84; --accent:#1d6fb8; --on-accent:#fff; --flag:#1d6fb8; --on-flag:#fff; --danger:#b4332f; --radius:8px; }
+  body { background:linear-gradient(#bfe0f5,#eaf2f8 320px); }
+  h1 { font:600 58px/1 Fredoka,sans-serif; } h2 { font:600 26px/1.15 Fredoka,sans-serif; margin-bottom:8px; }
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:30px; align-items:center; }
+  .balloon { width:200px; justify-self:end; } .ticket { margin-top:40px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px 26px; box-shadow:0 10px 24px rgb(18 48 73 / 12%); }
+  .ticket .row { display:flex; gap:10px; align-items:end; margin-top:10px; } .ticket label { flex:1; } .shot { margin-top:16px; min-height:40px; } .shot .answer { background:#0b1b29; color:#cfe6f6; padding:12px 14px; border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); }
+  .note { margin-top:40px; } .note a { font-weight:600; }
+  @media (max-width:760px) { .hero { grid-template-columns:minmax(0,1fr); } .balloon { display:none; } h1 { font-size:46px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <section class="hero"><div class="intro"><h1>Cloud Nine Balloons</h1>
+    <p>Sunrise flights over the valley, every morning the weather allows. Book a basket, pick a meadow, and we put a picture of your balloon on the ticket.</p>
+    <p class="muted">Everything we run lives in one Stratus cloud account: the website, the pictures, and the lists of who flies when. Our developers read the <a href="/stratus/">Stratus documentation</a> when they set it up.</p></div>
+    <svg class="balloon" viewBox="0 0 200 250" aria-hidden="true"><path d="M100 10c48 0 80 38 80 86 0 40-30 74-56 92H76C50 170 20 136 20 96 20 48 52 10 100 10z" fill="#e4573f"/><path d="M100 10c20 0 32 76 24 168h-16C92 86 88 10 100 10z" fill="#f2b23c"/><path d="M57 14c30 70 30 184 0 0zM143 14c-30 70-30 184 0 0z" fill="#f2b23c" opacity=".5"/><path d="M78 188h44l-6 20H84z" fill="#9c6b2e"/><path d="M84 208h32l-4 30H88z" fill="#c38843"/></svg></section>
+
+  <section class="ticket"><h2>Put a picture on your ticket</h2><p class="muted">Paste the address of any picture of our balloons. Our server fetches it and prints it on the ticket.</p>
+    <form id="pic" class="row"><label>Picture address<input id="addr" autocomplete="off" spellcheck="false" placeholder="http://pictures.cloudnine.example/balloon-red.svg"></label><button>Fetch it</button></form>
+    <div class="shot" id="shot" role="status"></div></section>
+
+  <p class="note">For developers: the cloud this site runs on is at <code>/stratus/</code>, with a small program to talk to it.</p>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  // A direct fetch, because the error body carries what the server read for us (its answer field).
+  $("pic").onsubmit = async event => {
+    event.preventDefault(); $("shot").textContent = "Fetching...";
+    try {
+      const response = await fetch("/api/picture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: $("addr").value }) });
+      const answer = await response.json();
+      if (response.ok) { $("shot").replaceChildren(el("p", "", answer.picture ? `The picture ${answer.picture} is on your ticket.` : "Fetched.")); return; }
+      const box = el("div"); box.append(el("p", "bad", answer.error));
+      if (answer.answer) box.append(el("pre", "answer", answer.answer));
+      $("shot").replaceChildren(box);
+    } catch { $("shot").replaceChildren(el("p", "bad", "The server did not answer. Is the lab running?")); }
+  };
+</script>
+{% endblock %}

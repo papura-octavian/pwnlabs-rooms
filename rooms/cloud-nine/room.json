@@ -1,0 +1,34 @@
+{
+  "slug": "cloud-nine",
+  "title": "Cloud Nine",
+  "description": "Cloud Nine Balloons flies tourists over the valley. Tomorrow one of its passengers is the Minister of Transport, and nobody outside the company may know which balloon to look at.\n\nThe company hired you to find out whether that is true. You start with its public website, like everybody else. Everything it owns, from the pictures to the passenger lists, is in one cloud account. Get in, become somebody more important at every step, and bring back the flight and the meadow it leaves from.",
+  "category": "Pivoting",
+  "topic": "Full attack",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "foothold",
+      "title": "Off the ground",
+      "hint": "The website fetches the picture for your ticket itself, from any address. A machine in a cloud has a neighbour that only it can ask, and which knows who the machine is. The documentation of the cloud says where."
+    },
+    {
+      "key": "secret",
+      "title": "Old baggage",
+      "hint": "The website may read more than its pictures. Somebody once put a key into a file and took it out again two days later. This storage never forgets."
+    },
+    {
+      "key": "role",
+      "title": "A stronger wind",
+      "hint": "The new key opens no passenger list. But it may create functions, and a function works as the role you give it. Look at which roles there are, and what each may do."
+    },
+    {
+      "key": "flight",
+      "title": "The secret guest",
+      "hint": "Your function can do several steps. First let it list the passengers of tomorrow, then let it read them."
+    }
+  ]
+}
