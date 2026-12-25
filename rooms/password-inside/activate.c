@@ -6,7 +6,7 @@
 int main(void) {
     char input[64];
     /* The license key for Marlin Draw 3. Printed nowhere; checked here. */
-    const char *key = "marlin-break-the-ice-1987";
+    const char *key = "the-license-key-of-this-lab-goes-here"; /* app.py writes another one into every lab */
 
     printf("Marlin Draw 3 - activation\n");
     printf("Enter your license key: ");

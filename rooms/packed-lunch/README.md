@@ -6,7 +6,7 @@ That address is packed inside the file, so plain text tools show only noise. Unp
 
 ## How the room works
 
-A harmless C program carries its call-home address as a record `PKL1` + key + length + XOR(address, key). Running it does nothing. `xxd` finds the record; XORing the bytes with the key gives the host. The binary is built in a throwaway stage. The host is the same in every lab; the flag is per-lab and given for the right host.
+A harmless C program carries its call-home address as a record `PKL1` + key + length + XOR(address, key). Running it does nothing. `xxd` finds the record; XORing the bytes with the key gives the host. The binary is built in a throwaway stage. `app.py` writes a new host and a new key into the program when the lab starts, so the answer is different for every student.
 
 ## Walkthrough (spoilers)
 

@@ -6,7 +6,7 @@ Download the program, look inside, and find the key.
 
 ## How the room works
 
-A small C program compares the typed key against a plain string, so the key is in the binary. `strings` finds it; the page then gives the per-lab flag for the right key. The binary is built in a throwaway stage so the compiler never reaches the lab.
+A small C program compares the typed key against a plain string, so the key is in the binary. `strings` finds it; the page then gives the flag for the right key. `app.py` writes a new key into the program when the lab starts, so the answer is different for every student. The binary is built in a throwaway stage so the compiler never reaches the lab.
 
 ## Walkthrough (spoilers)
 

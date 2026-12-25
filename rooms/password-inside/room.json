@@ -9,6 +9,7 @@
   "containerPort": 8080,
   "usualMemoryMb": 36,
   "needsKali": true,
+  "version": 2,
   "flags": [
     {
       "key": "key",
