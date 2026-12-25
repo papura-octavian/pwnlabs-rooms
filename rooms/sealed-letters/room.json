@@ -1,0 +1,29 @@
+{
+  "slug": "sealed-letters",
+  "title": "Sealed Letters",
+  "description": "Brackwater Chemicals gave everybody an AI assistant and promised that the talks are private: they are encrypted. Last week somebody asked it how to report the company for what it pours into the river.\n\nThe staff council does not believe the promise. You have one day of encrypted traffic and no key. Find out who asked and what the assistant answered, before the management does. Then set the assistant up so that nobody can do it again.",
+  "category": "Ai",
+  "topic": "Side channels",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 8080,
+  "usualMemoryMb": 36,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "writer",
+      "title": "Who asked",
+      "hint": "Encryption hides what a message says, not how long it is. The assistant sends every word alone. Ask it the same question, record your own talk and look for one that has the same rhythm."
+    },
+    {
+      "key": "adviser",
+      "title": "What it was told",
+      "hint": "Everything around a word has a fixed length, and your own talk tells you which one. Then you know how many letters each word of the other answer has, also the words of a name and a city."
+    },
+    {
+      "key": "sealed",
+      "title": "Close the envelope",
+      "hint": "Lengths, and the number of messages, both speak. One setting hides only one of them. Sending several words together saves bytes that you can spend on the other two."
+    }
+  ]
+}

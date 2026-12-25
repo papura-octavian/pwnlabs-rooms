@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#c9d6df; --surface:#f7f9fa; --raised:#dbe5ec; --border:#93a9b8; --text:#142a3b; --muted:#476071; --accent:#a3202a; --on-accent:#fff; --flag:#a3202a; --on-flag:#fff; --danger:#a3202a; --success:#16693f; --radius:2px; }
+  .letter { background:#f7f9fa; padding:16px; background:repeating-linear-gradient(-45deg,#a3202a 0 18px,#f7f9fa 18px 36px,#254f86 36px 54px,#f7f9fa 54px 72px); } .letter > div { position:relative; background:#f7f9fa; padding:34px 40px 36px; display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:40px; }
+  h1 { font:600 60px/1 Newsreader,serif; } h2 { font:600 30px/1.15 Newsreader,serif; margin-bottom:10px; } .seal { width:170px; justify-self:end; }
+  .ribbon { display:flex; align-items:center; gap:2px; height:54px; margin-top:26px; overflow:hidden; } .ribbon i { flex:none; height:34px; background:#142a3b; }
+  .ribbon-text { font-size:14px; color:var(--muted); } .files { margin-top:20px; }
+  .step { margin-top:46px; padding-top:28px; border-top:2px solid #142a3b; } .questions { display:grid; gap:0; margin-top:4px; } .questions button { text-align:left; background:none; color:var(--text); font-weight:400; font-size:15px; border:0; border-bottom:1px solid var(--border); border-radius:0; padding:10px 0; } .questions button:hover { color:var(--accent); } .questions button[aria-pressed="true"] { color:var(--accent); font-weight:600; }
+  .reply { background:var(--surface); padding:22px 26px; min-height:240px; font:18px/1.6 Newsreader,serif; } .reply a { font:600 14px/1.5 var(--sans); }
+  .knobs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:18px; } .knobs input { margin-top:6px; font-size:18px; } .knobs span { display:block; font-weight:400; color:var(--muted); min-height:46px; }
+  .meter { display:grid; grid-template-columns:130px minmax(0,1fr) 60px; gap:8px 14px; align-items:center; margin-top:20px; max-width:760px; } .meter div { height:16px; background:var(--raised); position:relative; } .meter b { display:block; height:100%; width:0; background:#142a3b; transition:width .4s; } .meter em { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--accent); }
+  @media (max-width:800px) { .letter { padding:10px; } .letter > div { padding:22px 18px; grid-template-columns:minmax(0,1fr); } .seal { display:none; } h1 { font-size:46px; } .knobs { grid-template-columns:minmax(0,1fr); gap:14px; } .knobs span { min-height:0; } .meter { grid-template-columns:86px minmax(0,1fr) 48px; } }
+  @media (prefers-reduced-motion:reduce) { .meter b { transition:none; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="letter"><div><div class="intro"><h1>Sealed letters</h1>
+      <p>Brackwater Chemicals gave everybody an AI assistant, Quill, and promised that the talks are private: they are encrypted. Last week somebody asked it how to report the company for what it pours into the river.</p>
+      <p>The staff council does not believe the promise and asks you to test it, before the management does. You get what anybody on the network could record on one day: {{ computers }} talks, one from each computer, all encrypted. You do not get a key.</p>
+      <p class="files actions"><a class="button" href="/day.pcap">Download the capture</a><a class="button quiet" href="/advisers.txt">The {{ people }} advisers for reports</a></p></div>
+    <svg class="seal" viewBox="0 0 170 170" aria-hidden="true"><path d="M85 6c13 0 17 11 28 14s23-3 32 7 3 21 7 32 14 14 14 27-11 17-14 28 4 22-6 31-21 3-32 8-15 13-28 13-17-10-28-14-22 5-32-5-4-22-8-32S5 98 5 85s11-16 14-27-4-22 6-32 22-3 32-7S72 6 85 6z" fill="#a3202a"/><circle cx="85" cy="85" r="52" fill="none" stroke="#7d1620" stroke-width="5"/><path d="M60 118c4-34 18-58 52-70-3 13-8 20-14 25h9c-7 13-17 20-31 22-6 7-9 14-10 23z" fill="#7d1620"/></svg></div></div>
+
+  <section class="step split"><div><h2>Ask Quill yourself</h2><p>These are the ten questions people ask most. Quill never answers twice with the same words, but it says the same things. You also get the capture of your own talk, to compare.</p><div class="questions">{% for key, question in questions.items() %}<button data-question="{{ key }}" aria-pressed="false">{{ question }}</button>{% endfor %}</div></div>
+    <div><div class="reply" id="reply" aria-live="polite"><p class="muted">Choose a question. Quill sends its answer word by word, each word as soon as it is ready.</p></div><div class="ribbon" id="ribbon" aria-hidden="true"></div><p class="ribbon-text" id="ribbon-text"></p></div></section>
+
+  <section class="step split"><div><h2>Who asked</h2><p>One of the {{ computers }} computers asked how to report the company. Quill is <code>{{ quill }}</code>.</p><form data-answer="writer" style="margin-top:14px"><label>Address of the computer<input required autocomplete="off" placeholder="10.20.0.0"></label><button>This one</button><p class="message" role="status"></p></form></div>
+    <div><h2>What it was told</h2><p>Quill named somebody to talk to, one of the people on the list of advisers. If you can say who, the management can too.</p><form data-answer="adviser" style="margin-top:14px"><label>First and last name<input required autocomplete="off"></label><button>This person</button><p class="message" role="status"></p></form></div></section>
+
+  <section class="step"><h2>Close the envelope</h2><p>Now protect them. The room plays the attacker, who knows your settings, on 150 new talks. It may name the question in at most {{ hits }} of 100. Quill must not send more bytes than today, and at most {{ together }} words may arrive together, or the text no longer flows.</p>
+    <form id="seal"><div class="knobs"><label>Words sent together<span>1: every word travels alone</span><input name="together" type="number" min="1" max="20" value="1"></label><label>Fill up to a multiple of<span>bytes; 1 adds nothing</span><input name="multiple" type="number" min="1" max="1024" value="1"></label><label>Empty messages mixed in<span>at most so many for 100 real ones</span><input name="empty" type="number" min="0" max="300" value="0"></label></div>
+      <p class="actions" style="margin-top:16px"><button>Attack it</button><span id="sealed" role="status"></span></p></form>
+    <div class="meter"><span>Questions named</span><div><b id="hits"></b><em style="left:{{ hits }}%"></em></div><span id="hits-text"></span><span>Traffic</span><div><b id="traffic"></b><em style="left:50%"></em></div><span id="traffic-text"></span></div></section>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  for (const button of document.querySelectorAll("[data-question]")) button.onclick = async () => {
+    for (const other of document.querySelectorAll("[data-question]")) other.setAttribute("aria-pressed", other === button);
+    try {
+      const answer = await ask("/api/ask", { question: button.dataset.question });
+      const link = el("a", "", "Download the capture of this talk"); link.href = answer.file;
+      const place = el("p"); place.append(link); place.style.marginTop = "12px";
+      $("reply").replaceChildren(el("p", "", answer.text), place);
+      $("ribbon").replaceChildren(...answer.text.split(" ").map(word => { const bar = el("i"); bar.style.width = `${word.length * 1.25 + 1}px`; return bar; }));
+      $("ribbon-text").textContent = "The words of the answer, as somebody on the network sees them.";
+    } catch (error) { $("reply").replaceChildren(el("p", "bad", error.message)); }
+  };
+  $("seal").onsubmit = async event => {
+    event.preventDefault(); const button = event.target.querySelector("button"); button.disabled = true; $("sealed").className = ""; $("sealed").textContent = "The attacker listens to 150 talks...";
+    try {
+      const answer = await ask("/api/seal", Object.fromEntries(new FormData(event.target)), 60);
+      $("hits").style.width = `${answer.hits}%`; $("hits-text").textContent = `${answer.hits}%`; $("traffic").style.width = `${Math.min(100, answer.traffic / 2)}%`; $("traffic-text").textContent = `${answer.traffic}%`;
+      $("sealed").textContent = answer.message; $("sealed").className = answer.ok ? "good" : "bad"; if (answer.ok) await refreshFlags();
+    } catch (error) { $("sealed").textContent = error.message; $("sealed").className = "bad"; }
+    button.disabled = false;
+  };
+</script>
+{% endblock %}
