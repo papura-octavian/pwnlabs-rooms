@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#14171c; --surface:#1b1f26; --raised:#262c35; --border:#333c47; --text:#e4e8ee; --muted:#8c97a6; --accent:#e8564e; --on-accent:#fff; --flag:#e8564e; --on-flag:#fff; --danger:#ff9d7a; --success:#8bd47f; --radius:5px; }
+  h1 { font:600 46px/1.04 "Barlow Condensed",sans-serif; letter-spacing:.3px; } h2 { font:600 23px/1.15 "Barlow Condensed",sans-serif; margin-bottom:10px; }
+  .banner { display:flex; gap:14px; align-items:center; margin-top:12px; padding:12px 16px; background:#2a1715; border:1px solid #512a26; border-radius:8px; color:#ffb9a8; } .banner b { color:#fff; }
+  .steps { counter-reset:s; margin-top:30px; display:grid; gap:18px; } .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px 22px; } .card::before { counter-increment:s; content:"Step " counter(s); font:600 13px var(--mono); color:var(--accent); }
+  table { margin-top:6px; } th, td { font-size:13px; } td.when, td.from { font-family:var(--mono); color:var(--muted); } tr.admin td.role { color:var(--accent); font-weight:600; }
+  .log { margin-top:10px; } .log a { font-weight:600; }
+  form.ask { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-top:12px; } form.ask label { flex:1 1 220px; } .message { width:100%; }
+  .action { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; } .action .message { width:auto; }
+  @media (max-width:700px) { form.ask label { flex-basis:100%; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Aftermath</h1>
+    <p class="banner">⚠ <span>Harbor Clinic's booking server (<b>{{ clinic_ip }}</b>) was broken into last night. You are the first one in this morning. Patient records were pulled, and the server is still running.</span></p>
+    <p>Walk the incident: find who got in, see what they left behind, shut them out, and close the hole they used. You have the web access log and the live server.</p></div>
+
+  <div class="steps">
+    <section class="card"><h2>Who got in</h2><p>Read the access log. Most of it is the clinic's own computers (<code>10.0.x.x</code>) booking slots. One address did something else in the quiet hours.</p>
+      <p class="log"><a href="/incident/access.log">Download access.log</a></p>
+      <form class="ask" data-answer="attacker"><label>The attacker's address<input required autocomplete="off" placeholder="0.0.0.0"></label><button>This is them</button><p class="message" role="status"></p></form></section>
+
+    <section class="card"><h2>What they left behind</h2><p>The attacker made themselves a way back in. Here is the staff list the server serves right now. Real staff were added in March, from clinic addresses.</p>
+      <table><thead><tr><th>Account</th><th>Role</th><th>Added</th><th>From</th></tr></thead><tbody>
+        {% for person in staff %}<tr class="{{ 'admin' if person.role == 'admin' }}"><td>{{ person.name }}{% if person.disabled %} <span class="muted">(disabled)</span>{% endif %}</td><td class="role">{{ person.role }}</td><td class="when">{{ person.created }}</td><td class="from">{{ person.from }}</td></tr>{% endfor %}
+      </tbody></table>
+      <form class="ask" data-answer="account"><label>The account the attacker created<input required autocomplete="off" placeholder="name"></label><button>This one</button><p class="message" role="status"></p></form></section>
+
+    <section class="card"><h2>Shut the door</h2><p>Take that account out, so the attacker cannot sign in with it. Disabling a real member of staff would stop the clinic, so be sure.</p>
+      <div class="action"><input id="account" autocomplete="off" placeholder="account to disable" style="max-width:260px"><button id="disable">Disable account</button><span class="message" id="disable-msg" role="status"></span></div></section>
+
+    <section class="card"><h2>Close the hole</h2><p>They made an admin account because the server let the request choose its own role. Lock the staff role so a new account is only ever a nurse. The server will replay the attacker's own request to prove it no longer works.</p>
+      <div class="action"><button id="harden">Lock the staff role</button><span class="message" id="harden-msg" role="status"></span></div></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  async function act(button, path, body, where) {
+    const message = $(where); button.disabled = true; message.className = "message"; message.textContent = "Working...";
+    try {
+      const answer = await ask(path, body);
+      message.textContent = answer.message; message.classList.add(answer.ok ? "good" : "bad");
+      if (answer.flags) showFlags(answer.flags);
+    } catch (error) { message.textContent = error.message; message.classList.add("bad"); }
+    button.disabled = false;
+  }
+  $("disable").onclick = () => act($("disable"), "/api/incident/disable", { account: $("account").value }, "disable-msg");
+  $("harden").onclick = () => act($("harden"), "/api/incident/harden", {}, "harden-msg");
+</script>
+{% endblock %}

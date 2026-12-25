@@ -1,0 +1,18 @@
+{
+  "slug": "aftermath",
+  "title": "Aftermath",
+  "description": "Harbor Clinic's booking server was broken into last night. You are the first one in this morning: patient records were pulled, and the server is still running.\n\nYou are the defender. Read the log to find who got in, see what they left behind, shut them out, and close the hole they used, all before the clinic opens.",
+  "category": "Defense",
+  "topic": "Incident response",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 35,
+  "needsKali": true,
+  "flags": [
+    { "key": "attacker", "title": "Who got in", "hint": "The clinic's own computers are all 10.0.x.x and only book slots. Look in the quiet hours for one address that asked for export, staff and patients." },
+    { "key": "account", "title": "What they left behind", "hint": "The real staff were added in March from clinic addresses. One admin account was added in the night from the attacker's address." },
+    { "key": "contained", "title": "Shut the door", "hint": "Disable exactly that account, not a real nurse." },
+    { "key": "sealed", "title": "Close the hole", "hint": "The staff endpoint took the role from the request body. Lock it so the attacker's own request would only make a nurse." }
+  ]
+}
