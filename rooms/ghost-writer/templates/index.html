@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#e9ecef; --surface:#fff; --raised:#dfe4ea; --border:#b9c3ce; --text:#1d2a44; --muted:#5c6980; --accent:#23408e; --on-accent:#fff; --flag:#23408e; --on-flag:#fff; --danger:#c0291f; --success:#1c7a4a; --radius:3px; }
+  h1 { font:600 64px/1 Caveat,cursive; } .intro { max-width:760px; } .intro p { font-size:17px; }
+  .sheet { position:relative; margin-top:40px; background:#fffef9; box-shadow:0 1px 0 #c9d0d8,0 14px 28px rgb(29 42 68 / 13%); padding:30px 34px 26px 92px; background-image:linear-gradient(90deg,transparent 67px,#e58a86 67px 69px,transparent 69px),repeating-linear-gradient(transparent 0 37px,#cfdcec 37px 38px); background-position:0 0,0 24px; }
+  .sheet h2 { font:600 34px/38px Caveat,cursive; } .sheet .by { font:600 24px/38px Caveat,cursive; color:var(--muted); max-width:none; }
+  .essay { font:400 19px/38px Newsreader,serif; max-width:74ch; margin-top:0; } .essay button { all:unset; cursor:pointer; box-shadow:inset 0 -2px 0 #9fb4dd; } .essay button:hover { background:#e4ebfa; } .essay button.changed { color:#23408e; font-weight:600; box-shadow:inset 0 -3px 0 #23408e; } .essay button.open { background:#23408e; color:#fff; } .essay button:focus-visible { outline:2px solid var(--accent); }
+  .others { min-height:44px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:10px; font:19px/1.4 Newsreader,serif; } .others button { font:19px/1.4 Newsreader,serif; padding:3px 13px; }
+  .stamp { position:absolute; right:30px; top:26px; font:500 21px/1.15 Oswald,sans-serif; text-transform:uppercase; border:4px solid; border-radius:6px; padding:8px 14px; transform:rotate(5deg); text-align:center; background:#fffef9; } .stamp.machine { color:#c0291f; } .stamp.pupil { color:#1c7a4a; } .stamp.unsure { color:#8a6100; }
+  .under { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-top:12px; } .under .message { flex:1 1 260px; } .paste { margin-top:12px; } .paste textarea { height:120px; font:16px/1.5 Newsreader,serif; }
+  .how { margin-top:52px; } .how h2 { font:600 34px/1.1 Caveat,cursive; margin-bottom:8px; } .try input { font:18px/1.4 Newsreader,serif; margin-top:6px; } .try .actions { margin-top:10px; } .files { margin-top:14px; }
+  @media (max-width:760px) { .sheet { padding:24px 16px 20px 34px; background-image:linear-gradient(90deg,transparent 18px,#e58a86 18px 20px,transparent 20px),repeating-linear-gradient(transparent 0 37px,#cfdcec 37px 38px); } .stamp { position:static; display:inline-block; transform:rotate(-2deg); margin:6px 0; } h1 { font-size:50px; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Ghost Writer</h1>
+    <p>The Linden School bought HonestInk, a detector of essays written by AI. It does not guess from the style: the writing machine hides an invisible mark in its choice of words, and HonestInk looks for it. The head teacher trusts it completely. Whoever it accuses repeats the year.</p>
+    <p>The pupils asked you to show that it can be wrong, both ways. Jonas let the machine write his essay: make it pass. Mara wrote hers alone, at the kitchen table: make the detector accuse her. Click an underlined word to put another one from the thesaurus in its place.</p></div>
+  {% for key, title, by in (("machine", "Why we need lighthouses", "Jonas, 9B. Change at most " ~ most ~ " words."), ("pupil", "A place I like", "Mara, 9B. Change as many words as you want.")) %}
+  <section class="sheet" id="{{ key }}"><p class="stamp" role="status"></p><h2>{{ title }}</h2><p class="by">{{ by }}</p><p class="essay"></p><div class="others" aria-live="polite"></div>
+    <div class="under"><button class="send">Hand it in</button><button class="quiet undo">Start again</button><button class="quiet open-paste" aria-expanded="false">Paste a version</button><p class="message" role="status"></p></div>
+    <div class="paste" hidden><textarea aria-label="Your version of the essay"></textarea><p class="actions"><button class="quiet use">Use this version</button></p></div></section>
+  {% endfor %}
+  <div class="split how">
+    <section><h2>From the HonestInk brochure</h2><div class="stack"><p>Our secret key divides all pairs of neighbouring words into two halves: marked and not marked. "Cold sea" may be marked, "icy sea" not. Nobody can see which without the key.</p><p>When the machine can choose between words that mean the same, it takes the one that makes a marked pair. A person does not know the key, so about half of a person's pairs are marked, by chance.</p><p>The score says how far a text is from chance. From {{ flagged }} up, it was written by a machine. Under {{ cleared }}, a person wrote it.</p></div></section>
+    <section class="try"><h2>Try any text</h2><form id="try"><label>Text<input id="any" autocomplete="off" spellcheck="false" placeholder="cold sea"></label><p class="actions"><button>Check it</button><span id="said" role="status"></span></p></form>
+      <p class="files">For work on your own computer: <a href="/jonas.txt">Jonas's essay</a>, <a href="/mara.txt">Mara's essay</a>, <a href="/thesaurus.txt">the thesaurus</a>. The detector answers at <code>POST /api/check</code> with <code>{"text": "..."}</code>.</p></section>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  const essays = {{ essays | tojson }}, names = { machine: "Written by a machine", pupil: "Written by a pupil", unsure: "Cannot tell" };
+  const inWords = text => text.toLowerCase().match(/[a-z']+/g) ?? [];
+  for (const [key, start] of Object.entries(essays)) {
+    const sheet = $(key), find = name => sheet.querySelector(name), now = start.map(part => typeof part === "string" ? part : part[0]);
+    let open = -1, turn = 0;
+    const say = (text, kind = "") => { find(".message").textContent = text; find(".message").className = "message " + kind; };
+    async function judge() {
+      const mine = ++turn;
+      try {
+        const answer = await ask("/api/check", { text: now.join("") });
+        if (mine !== turn) return;
+        const stamp = find(".stamp"); stamp.className = "stamp " + answer.verdict; stamp.replaceChildren(names[answer.verdict], el("br"), `score ${answer.score.toFixed(2)}`);
+      } catch (error) { say(error.message, "bad"); }
+    }
+    function draw(focus) {
+      find(".essay").replaceChildren(...start.map((part, i) => {
+        if (typeof part === "string") return part;
+        const word = el("button", (now[i] !== part[0] ? "changed" : "") + (i === open ? " open" : ""), now[i]);
+        word.onclick = () => { open = i === open ? -1 : i; draw(i); };
+        return word;
+      }));
+      const others = find(".others"); others.replaceChildren();
+      if (open >= 0) for (const word of start[open][1]) {
+        if (word === now[open]) continue;
+        const pick = el("button", "quiet", word); pick.onclick = () => { now[open] = word; draw(open); judge(); }; others.append(pick);
+      }
+      const count = now.filter((word, i) => typeof start[i] !== "string" && word !== start[i][0]).length;
+      if (count) others.prepend(el("span", "muted", `${count} changed.`));
+      if (focus >= 0) find(".essay").querySelectorAll("button")[start.slice(0, focus).filter(p => typeof p !== "string").length].focus();
+    }
+    find(".undo").onclick = () => { start.forEach((part, i) => { if (typeof part !== "string") now[i] = part[0]; }); open = -1; say(""); draw(); judge(); };
+    find(".open-paste").onclick = event => { const box = find(".paste"); box.hidden = !box.hidden; event.target.setAttribute("aria-expanded", !box.hidden); if (!box.hidden) find("textarea").focus(); };
+    find(".use").onclick = () => {
+      const given = inWords(find("textarea").value), next = []; let at = 0;
+      for (const part of start) {
+        if (typeof part === "string") { next.push(part); const fixed = inWords(part); if (fixed.some((word, i) => given[at + i] !== word)) return say("This is a different essay.", "bad"); at += fixed.length; }
+        else { const word = part[1].find(other => other.toLowerCase() === given[at++]); if (!word) return say(`"${given[at - 1] ?? "nothing"}" cannot stand where "${part[0]}" was.`, "bad"); next.push(word); }
+      }
+      next.forEach((word, i) => { now[i] = word; }); open = -1; say(""); draw(); judge();
+    };
+    find(".send").onclick = async () => {
+      try { const answer = await ask("/api/hand-in", { essay: key, text: now.join("") }); say(answer.message, answer.ok ? "good" : "bad"); if (answer.ok) await refreshFlags(); } catch (error) { say(error.message, "bad"); }
+    };
+    draw(); judge();
+  }
+  $("try").onsubmit = async event => {
+    event.preventDefault();
+    try { const answer = await ask("/api/check", { text: $("any").value }); $("said").textContent = answer.pairs ? `${answer.marked} of ${answer.pairs} ${answer.pairs === 1 ? "pair is" : "pairs are"} marked, score ${answer.score.toFixed(2)}` : "It needs at least two words."; } catch (error) { $("said").textContent = error.message; }
+  };
+</script>
+{% endblock %}

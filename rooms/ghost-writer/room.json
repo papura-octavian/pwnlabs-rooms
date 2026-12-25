@@ -1,0 +1,24 @@
+{
+  "slug": "ghost-writer",
+  "title": "Ghost Writer",
+  "description": "The Linden School bought a detector of essays written by AI. The writing machine hides an invisible mark in its choice of words, and the detector finds it. The head teacher trusts it completely.\n\nThe pupils want proof that it can be wrong in both directions. Make an essay written by the machine pass as honest work, then make the detector accuse a pupil who wrote every word herself.",
+  "category": "Ai",
+  "topic": "Watermarks",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 8080,
+  "usualMemoryMb": 38,
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "washed",
+      "title": "The machine walks free",
+      "hint": "The detector looks at pairs of neighbouring words, so every word counts twice: with the one before it and with the one after it. Spend your changes where both pairs are marked."
+    },
+    {
+      "key": "framed",
+      "title": "An honest pupil fails",
+      "hint": "Nobody gives you the secret key, but the detector answers any question, even about a text of two words. Ask enough of them and you know what the key says about the words you need."
+    }
+  ]
+}
