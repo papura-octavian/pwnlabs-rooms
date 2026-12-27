@@ -7,11 +7,13 @@ The website around them comes from tools/pages.py.
 Set RoomStore:Index of pwnlabs to site/index.json to try the rooms before they are published.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -95,11 +97,24 @@ def pack(folder: pathlib.Path, target: pathlib.Path, inside: str = "") -> None:
             archive.writestr(entry, (folder / name).read_bytes())
 
 
-def describe(room: dict, package: pathlib.Path) -> dict:
+def added_dates() -> dict[str, str]:
+    """When each room came into the repository, from the history of git: {"cold-trail": "2026-12-24T20:29:00Z"}."""
+    log = subprocess.run(["git", "log", "--reverse", "--no-renames", "--diff-filter=A", "--format=@%at", "--name-only", "--", "rooms/*/room.json"],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    dates, when = {}, ""
+    for line in filter(None, log.splitlines()):
+        if line.startswith("@"):
+            when = datetime.datetime.fromtimestamp(int(line[1:]), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        else:
+            dates.setdefault(line.split("/")[1], when)
+    return dates
+
+
+def describe(room: dict, package: pathlib.Path, added: str | None) -> dict:
     slug = room["slug"]
     return {
         "slug": slug, "title": room["title"], "description": room["description"], "author": room.get("author", "pwnlabs"),
-        "category": room["category"], "difficulty": room["difficulty"], "points": room["points"], "version": room.get("version", 1),
+        "category": room["category"], "difficulty": room["difficulty"], "points": room["points"], "version": room.get("version", 1), "added": added,
         "topic": room.get("topic"), "needsKali": room.get("needsKali", False), "usesAi": room.get("usesAi", False), "aiModel": room.get("aiModel"),
         "players": room.get("players", 1), "memoryMb": room.get("usualMemoryMb"),
         "flags": [{"title": flag["title"], "hint": flag["hint"]} for flag in room["flags"]],
@@ -128,7 +143,7 @@ def main() -> int:
     SITE.mkdir(exist_ok=True)
     for old in SITE.iterdir():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
-    index, wrong = [], []
+    index, wrong, dates = [], [], added_dates()
     for folder in sorted(folder for folder in ROOMS.iterdir() if folder.is_dir()):
         try:
             room = read(folder)
@@ -141,7 +156,7 @@ def main() -> int:
         package = SITE / f"{folder.name}.zip"
         pack(folder, package)
         shutil.copyfile(folder / "cover.webp", SITE / f"{folder.name}.webp")
-        index.append(entry := describe(room, package))
+        index.append(entry := describe(room, package, dates.get(folder.name)))
         old = before.get(folder.name)
         if old and old["sha256"].lower() != entry["sha256"] and entry["version"] <= old["version"]:
             wrong.append(f'{folder.name}: it changed, so "version" in room.json must become {old["version"] + 1}. Teachers get the change as an update.')
