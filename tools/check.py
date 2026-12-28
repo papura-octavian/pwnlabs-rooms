@@ -21,7 +21,10 @@ from build import read
 
 ROOMS = pathlib.Path(__file__).parent.parent / "rooms"
 LIMITS = ("--read-only --tmpfs /tmp:size=16m --memory 128m --memory-swap 128m --cpus 0.5 --pids-limit 100 "
-          "--cap-drop ALL --security-opt no-new-privileges --sysctl net.ipv4.ip_forward=0").split()
+          "--cap-drop ALL --sysctl net.ipv4.ip_forward=0").split()
+CLOSED = ["--security-opt", "no-new-privileges"]
+# For a machine with "needsRoot", the same rights as in DockerLabOrchestrator of pwnlabs.
+ROOT = [f"--cap-add={right}" for right in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID", "KILL", "SYS_CHROOT")]
 AI_URL = "http://host.docker.internal:11434"
 other_model = None  # set by --model
 
@@ -56,9 +59,9 @@ class Copy:
         def behind(name):
             return [c for c in companions if c.get("behind") == name]
 
-        def create(container, image, network, alias, keys, front, extra=()):
+        def create(container, image, network, alias, keys, front, extra=(), root=False):
             flags = [part for key in keys for part in ("-e", f"PWNLABS_FLAG_{key.upper()}={self.flags[key]}")]
-            docker("create", "--name", container, "--network", network, "--network-alias", alias, *LIMITS, *flags, *extra, image)
+            docker("create", "--name", container, "--network", network, "--network-alias", alias, *LIMITS, *(ROOT if root else CLOSED), *flags, *extra, image)
             self.containers.append(container)
             for following in behind(front):
                 docker("network", "connect", "--alias", alias, f"{self.name}-{following['name']}", container)
@@ -67,12 +70,12 @@ class Copy:
         for c in companions:
             create(f"{self.name}-{c['name']}", c["image"], f"{self.name}-{c['name']}", c["name"], c.get("flags", []), c["name"],
                    ("-e", f"PWNLABS_COMPANION={c['name']}",
-                    *(["--memory", f"{c['memoryMb']}m", "--memory-swap", f"{c['memoryMb']}m"] if "memoryMb" in c else [])))
+                    *(["--memory", f"{c['memoryMb']}m", "--memory-swap", f"{c['memoryMb']}m"] if "memoryMb" in c else [])), c.get("needsRoot", False))
         ai = ["-e", f"PWNLABS_AI_URL={AI_URL}", "-e", f"PWNLABS_AI_MODEL={other_model or self.manifest['aiModel']}"] if self.manifest.get("usesAi") else []
         extra = [*ai, *(["-p", f"127.0.0.1::{self.port}"] if self.publish else [])]
         if self.manifest.get("players", 1) == 2:
             extra += ["-e", "PREPARE_SECONDS=3"]
-        create(self.name, f"pwnlabs/{self.manifest['slug']}:latest", self.name, "room", [k for k in self.flags if k not in given], None, extra)
+        create(self.name, f"pwnlabs/{self.manifest['slug']}:latest", self.name, "room", [k for k in self.flags if k not in given], None, extra, self.manifest.get("needsRoot", False))
         docker("start", *self.containers)
 
     def _network(self, name: str, internal: bool = True) -> None:

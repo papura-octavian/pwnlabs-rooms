@@ -36,7 +36,7 @@ LARGEST_MB = 20
 NAMES = {str: "a text", int: "a number above 0", bool: "true or false", list: "a list"}
 FIELDS = (("title", str, True), ("description", str, True), ("containerPort", int, True), ("points", int, True), ("flags", list, True),
           ("topic", str, False), ("author", str, False), ("version", int, False), ("players", int, False), ("usualMemoryMb", int, False),
-          ("needsKali", bool, False), ("usesAi", bool, False), ("aiModel", str, False), ("companions", list, False))
+          ("needsKali", bool, False), ("usesAi", bool, False), ("aiModel", str, False), ("companions", list, False), ("ports", list, False), ("needsRoot", bool, False))
 
 
 def problems(folder: pathlib.Path, room: dict) -> list[str]:
@@ -63,6 +63,10 @@ def problems(folder: pathlib.Path, room: dict) -> list[str]:
     need(room.get("category") in CATEGORIES, f"category must be one of {', '.join(CATEGORIES)}")
     need(room.get("difficulty") in LEVELS, f"difficulty must be one of {', '.join(LEVELS)}")
     need(all(room.get(key, 1) >= 1 for key, kind, _ in FIELDS if kind is int and type(room.get(key, 1)) is int), "numbers must be above 0")
+    ports = room.get("ports", [])
+    need(type(ports) is not list or not ports or (all(type(port) is int and 1 <= port <= 65535 for port in ports) and len(set(ports)) == len(ports) <= 20
+         and room.get("containerPort") in ports and room.get("needsKali") is True and room.get("players", 1) == 1),
+         'ports must be at most 20 different numbers, with containerPort among them, next to "needsKali": true, and not in a duel')
     # pwnlabs downloads this model together with the room.
     model = room.get("aiModel")
     need(room.get("usesAi") is True if model is not None else not room.get("usesAi"), 'a room with an AI needs both "usesAi": true and "aiModel", the model it was tested with')
@@ -116,7 +120,8 @@ def describe(room: dict, package: pathlib.Path, added: str | None) -> dict:
         "slug": slug, "title": room["title"], "description": room["description"], "author": room.get("author", "pwnlabs"),
         "category": room["category"], "difficulty": room["difficulty"], "points": room["points"], "version": room.get("version", 1), "added": added,
         "topic": room.get("topic"), "needsKali": room.get("needsKali", False), "usesAi": room.get("usesAi", False), "aiModel": room.get("aiModel"),
-        "players": room.get("players", 1), "memoryMb": room.get("usualMemoryMb"),
+        "players": room.get("players", 1), "isMachine": bool(room.get("ports")),
+        "needsRoot": any(machine.get("needsRoot") for machine in (room, *room.get("companions", []))), "memoryMb": room.get("usualMemoryMb"),
         "flags": [{"title": flag["title"], "hint": flag["hint"]} for flag in room["flags"]],
         "machines": [{"name": c["name"], "behind": c.get("behind"), "memoryMb": c.get("memoryMb")} for c in room.get("companions", [])],
         "file": package.name, "sha256": hashlib.sha256(package.read_bytes()).hexdigest(), "image": f"{slug}.webp",

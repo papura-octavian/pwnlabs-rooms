@@ -96,7 +96,7 @@ def level(room: dict) -> str:
 
 def card(room: dict, up: str, heading: str = "h3") -> str:
     needs = [plural(len(room["flags"]), "flag")]
-    needs += ["two players"] * (room["players"] > 1) + ["Kali"] * room["needsKali"] + ["AI model"] * room["usesAi"]
+    needs += ["two players"] * (room["players"] > 1) + ["the Kali of pwnlabs" if room["isMachine"] else "Kali"] * room["needsKali"] + ["AI model"] * room["usesAi"]
     words = " ".join([room["title"], CATEGORIES[room["category"]][0], room["category"], room["difficulty"], room["topic"] or "", room["author"],
                       "duel" if room["players"] > 1 else "", *needs, room["description"]]).lower()
     return (f'<li data-category="{room["category"]}" data-level="{room["difficulty"]}" data-words="{e(re.sub(r"\s+", " ", words))}">'
@@ -183,7 +183,8 @@ def room_page(room: dict, folder: pathlib.Path, names: list[str], package: pathl
     facts = {
         "Level": level(room),
         "Flags": f'{len(room["flags"])}, for {int(room["points"])} points',
-        "Students need": "Kali" if room["needsKali"] else "A browser",
+        "Students need": "The Kali of pwnlabs" if room["isMachine"] else "Kali" if room["needsKali"] else "A browser",
+        "Rights": "Root inside the lab" if room["needsRoot"] else "",
         "Players": "Two, against each other" if room["players"] > 1 else "",
         "Machines": str(len(room["machines"]) + 1) if room["machines"] else "",
         "AI model": e(room["aiModel"] or "") if room["usesAi"] else "",
