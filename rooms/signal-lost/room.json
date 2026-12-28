@@ -1,0 +1,25 @@
+{
+  "slug": "signal-lost",
+  "title": "Signal Lost",
+  "description": "RetroChat still runs the relay server its old community loved, on the original software from years ago. Nobody has updated it. The admin swears it is harmless because \"it is just a chat server\".\n\nFind the relay, find what version it runs, and see what that old version lets a stranger do.",
+  "category": "Network",
+  "topic": "Known exploits",
+  "difficulty": "Medium",
+  "points": 40,
+  "containerPort": 80,
+  "ports": [80, 6667],
+  "needsKali": true,
+  "needsRoot": true,
+  "flags": [
+    {
+      "key": "relay",
+      "title": "On the relay",
+      "hint": "Scan for the service and its version (nmap -sV). The chat server is UnrealIRCd 3.2.8.1, a version with a well-known backdoor. searchsploit or Metasploit has the exploit; set LHOST to kali."
+    },
+    {
+      "key": "root",
+      "title": "Relay operator",
+      "hint": "Your shell runs as the chat service, not root. Look for a program that runs as root for anyone (find / -perm -4000). GTFOBins shows how to turn it into a root shell."
+    }
+  ]
+}

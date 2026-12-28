@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0a0b14; --surface:#121424; --raised:#1b1e35; --border:#2b2f52; --text:#cdd3f0; --muted:#7d84ad; --accent:#8a7bff; --on-accent:#0a0b14; --flag:#8a7bff; --on-flag:#0a0b14; --danger:#ff7ea8; --success:#67e0b0; --radius:4px; }
+  h1 { font:600 46px/1 Fredoka,sans-serif; } h2 { font:600 22px/1.2 Fredoka,sans-serif; }
+  .wrap { margin-top:30px; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:30px; align-items:start; }
+  .chat { background:#07080e; border:1px solid var(--border); border-radius:8px; overflow:hidden; } .chat .top { background:var(--raised); padding:10px 16px; font:14px var(--mono); color:var(--muted); border-bottom:1px solid var(--border); }
+  .chat .log { padding:14px 16px; font:14px/1.7 var(--mono); } .chat .log b { color:var(--accent); } .chat .log .sys { color:var(--muted); }
+  .side { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 18px; } .side dt { color:var(--muted); font:12px var(--mono); margin-top:10px; } .side dd { font:14px var(--mono); }
+  @media (max-width:760px) { .wrap { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>RetroChat Relay</h1><p>The little relay that could. Same server, same software, same friends, since forever. If it still turns on, we still use it.</p></div>
+  <div class="wrap">
+    <section class="chat">
+      <div class="top">#lobby &mdash; relay uptime 2314 days</div>
+      <div class="log">
+        <p><span class="sys">*** Connected to irc.retrochat.local</span></p>
+        <p><b>@admin</b> the relay is fine, it is just a chat server</p>
+        <p><b>pixel</b> isn't that version really old?</p>
+        <p><b>@admin</b> if it works it works. nobody is going to attack a chat room</p>
+        <p><b>moth</b> famous last words</p>
+      </div>
+    </section>
+    <aside class="side">
+      <h2>Relay</h2>
+      <dl>
+        <dt>service</dt><dd>chat relay (IRC)</dd>
+        <dt>reach it on</dt><dd>port 6667</dd>
+        <dt>web</dt><dd>port 80 (this page)</dd>
+        <dt>note</dt><dd class="muted">The version is on the banner. In Kali: nmap, then look it up.</dd>
+      </dl>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block script %}{% endblock %}
