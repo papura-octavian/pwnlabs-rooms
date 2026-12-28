@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0b0e12; --surface:#141a20; --raised:#1d262f; --border:#2c3a44; --text:#c3d4de; --muted:#7a8c98; --accent:#38bdf0; --on-accent:#05151c; --flag:#38bdf0; --on-flag:#05151c; --danger:#ff8a6a; --success:#5fd0a8; --radius:3px; }
+  h1 { font:600 40px/1 "Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.03em; } h2 { font:600 20px/1.2 "Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; }
+  .net { margin-top:30px; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:30px; align-items:start; }
+  .diagram { background:#070a0e; border:1px solid var(--border); border-radius:6px; padding:26px; display:flex; align-items:center; justify-content:center; gap:18px; font:13px var(--mono); }
+  .node { border:1px solid var(--border); border-radius:6px; padding:12px 16px; text-align:center; background:var(--raised); } .node.you { border-color:var(--accent); color:var(--accent); } .node.vault { border-style:dashed; color:var(--muted); }
+  .wire { color:var(--muted); } .wire small { display:block; font-size:11px; }
+  .side { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:16px 18px; font:14px var(--mono); } .side dt { color:var(--muted); margin-top:8px; }
+  @media (max-width:760px) { .net { grid-template-columns:minmax(0,1fr); } .diagram { flex-direction:column; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Orros Logistics &mdash; Relay</h1><p>Perimeter relay node. Public-facing services only. The vault network sits behind this host and is not reachable from outside.</p></div>
+  <div class="net">
+    <section class="diagram">
+      <div class="node you">you<br><small>Kali</small></div>
+      <div class="wire">&mdash;&mdash;&rarr;<small>22 / 80 / 6667</small></div>
+      <div class="node">relay<br><small>this host</small></div>
+      <div class="wire">&mdash;&mdash;&rarr;<small>internal only</small></div>
+      <div class="node vault">vault<br><small>hidden</small></div>
+    </section>
+    <aside class="side">
+      <h2>Relay</h2>
+      <dl>
+        <dt>chat relay</dt><dd>port 6667</dd>
+        <dt>ssh</dt><dd>port 22</dd>
+        <dt>web</dt><dd>port 80</dd>
+        <dt class="muted">the vault</dt><dd class="muted">reachable only from here</dd>
+      </dl>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block script %}{% endblock %}

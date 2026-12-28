@@ -1,0 +1,38 @@
+{
+  "slug": "jump-box",
+  "title": "Jump Box",
+  "description": "Orros Logistics runs an old relay server that faces the network, and a second server, the vault, that only the relay can reach. The relay still runs software with a famous hole. The vault holds what matters.\n\nGet onto the relay, use it to reach the vault, and take the vault from the inside.",
+  "category": "Network",
+  "topic": "Pivoting",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 80,
+  "ports": [80, 22, 6667],
+  "needsKali": true,
+  "needsRoot": true,
+  "flags": [
+    {
+      "key": "relay",
+      "title": "On the relay",
+      "hint": "The relay runs UnrealIRCd 3.2.8.1 (port 6667). Metasploit's backdoor gives a shell; set LHOST to kali. The shell can read a hand-over note left by the admin."
+    },
+    {
+      "key": "vault",
+      "title": "Reaching the vault",
+      "hint": "The vault is only reachable from the relay. Log in to the relay over SSH with the note's password, open a tunnel to the vault (ssh -L), and brute-force the vault's SSH with hydra through it."
+    },
+    {
+      "key": "root",
+      "title": "Opening the vault",
+      "hint": "The admin reuses passwords. One password you already have unlocks more than one door on the vault."
+    }
+  ],
+  "companions": [
+    {
+      "name": "vault",
+      "image": "pwnlabs/jump-box-vault:latest",
+      "flags": ["vault", "root"],
+      "needsRoot": true
+    }
+  ]
+}
