@@ -59,7 +59,9 @@ class Relay(socketserver.StreamRequestHandler):
         self.request.sendall(text.encode())
 
     def handle(self) -> None:
-        self.send(f":{HOST} NOTICE AUTH :*** Orros relay, UnrealIRCd 3.2.8.1 (Unreal3.2.8.1)\r\n")
+        # First line matches nmap's UnrealIRCd fingerprint exactly (fast -sV); the second carries the version.
+        self.send(f":{HOST} NOTICE AUTH :*** Looking up your hostname...\r\n")
+        self.send(f":{HOST} NOTICE AUTH :*** Orros relay running UnrealIRCd 3.2.8.1 (Unreal3.2.8.1)\r\n")
         nick = "guest"
         try:
             for raw in self.rfile:

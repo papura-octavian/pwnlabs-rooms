@@ -6,7 +6,6 @@
   "topic": "Port scanning",
   "difficulty": "Intro",
   "points": 10,
-  "version": 2,
   "containerPort": 80,
   "ports": [21, 80, 47110, 50021],
   "needsKali": true,

@@ -52,7 +52,10 @@ class Relay(socketserver.StreamRequestHandler):
 
     def handle(self) -> None:
         # Name the version, so nmap -sV and the student can identify it.
-        self.send(f":{HOST} NOTICE AUTH :*** RetroChat relay, powered by UnrealIRCd 3.2.8.1 (Unreal3.2.8.1)\r\n")
+        # First line matches nmap's UnrealIRCd fingerprint exactly, so `nmap -sV` identifies it at once
+        # instead of probing for minutes. The second line carries the version for `nc` and Metasploit's check.
+        self.send(f":{HOST} NOTICE AUTH :*** Looking up your hostname...\r\n")
+        self.send(f":{HOST} NOTICE AUTH :*** RetroChat relay running UnrealIRCd 3.2.8.1 (Unreal3.2.8.1)\r\n")
         nick = "guest"
         try:
             for raw in self.rfile:
