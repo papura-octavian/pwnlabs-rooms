@@ -17,6 +17,7 @@ LEVELS = ("Intro", "Easy", "Medium", "Hard")
 CATEGORIES = {
     "Web": ("Web", "Shops, clinics and small tools that trust their visitors a little too much."),
     "Ai": ("AI", "Assistants and models that can be talked into things, and the guards around them."),
+    "Network": ("Network", "A machine with a few open services. Find them, get in, and see how far you can go."),
     "Pivoting": ("Pivoting", "One machine leads to the next. The last one cannot be reached from outside."),
     "Defense": ("Defense", "Something is under attack or badly set up. Repair it, and keep it working."),
     "Forensics": ("Forensics", "It has already happened. Find out how, from what was left behind."),
