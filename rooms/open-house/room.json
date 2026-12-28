@@ -1,0 +1,24 @@
+{
+  "slug": "open-house",
+  "title": "Open House",
+  "description": "Lantern Library found its old catalogue machine in the cellar and connected it to the network again. The website still works. Nobody remembers what else runs on it.\n\nFind every door this machine leaves open, and look behind the ones that need no key.",
+  "category": "Network",
+  "topic": "Port scanning",
+  "difficulty": "Intro",
+  "points": 10,
+  "containerPort": 80,
+  "ports": [21, 80, 47110, 50021],
+  "needsKali": true,
+  "flags": [
+    {
+      "key": "shelf",
+      "title": "The open shelf",
+      "hint": "Scan the machine first. One of its services hands out files, and it has a guest account that everybody knows: anonymous."
+    },
+    {
+      "key": "door",
+      "title": "The door nobody checks",
+      "hint": "A normal scan looks only at the thousand most common ports. There are 65535. The files on the open shelf tell you what to say once you are there."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:light; --bg:#efe9dc; --surface:#fbf8f0; --raised:#e3dac6; --border:#c5b795; --text:#26302b; --muted:#66695a; --accent:#1f5c4a; --on-accent:#fff; --flag:#1f5c4a; --on-flag:#fff; --danger:#a3321c; --success:#2f6b45; --radius:3px; }
+  h1 { font:600 54px/1 Newsreader,serif; } h2 { font:600 24px/1.2 Newsreader,serif; }
+  .desk { margin-top:34px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:38px; align-items:start; }
+  .cards { display:grid; gap:12px; } .book { background:var(--surface); border:1px solid var(--border); border-top:3px solid #b4533c; padding:12px 18px 14px; font:15px/1.5 "Courier Prime",monospace; display:grid; grid-template-columns:92px 1fr; gap:14px; }
+  .book b { font-weight:700; } .book .mark { color:#b4533c; }
+  .task { border-left:3px solid var(--accent); padding-left:20px; } .task h2 { margin-bottom:8px; } .task p + p { margin-top:10px; }
+  @media (max-width:760px) { .desk { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Lantern Library</h1><p>The catalogue of our reading room, on the machine it was written on in 1998. We found it in the cellar, plugged it in, and it still works.</p></div>
+  <div class="desk">
+    <section class="cards" aria-label="New on the shelves">
+      <h2>From the catalogue</h2>
+      <article class="book"><span class="mark">823.7<br>AUS</span><span><b>Austen, Jane</b><br>Persuasion. 1818. Green cloth, one corner bent.</span></article>
+      <article class="book"><span class="mark">551.46<br>CAR</span><span><b>Carson, Rachel</b><br>The Sea Around Us. 1951. With maps.</span></article>
+      <article class="book"><span class="mark">004.6<br>LIC</span><span><b>Licklider, J. C. R.</b><br>Libraries of the Future. 1965. Never borrowed.</span></article>
+    </section>
+    <section class="task">
+      <h2>Your job</h2>
+      <p>This page is only one of the things that run on the machine. Every program that waits for visitors has a <strong>port</strong>, a numbered door. The library wants to know which doors are open and what a stranger can take through them.</p>
+      <p>There is nothing more to find on this page. In Kali, the tools for looking around are <code>nmap</code>, <code>ftp</code> and <code>nc</code>.</p>
+    </section>
+  </div>
+</main>
+{% endblock %}
