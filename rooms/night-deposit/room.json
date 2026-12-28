@@ -1,0 +1,25 @@
+{
+  "slug": "night-deposit",
+  "title": "Night Deposit",
+  "description": "Vale & Finch, a small accounting firm, keeps an old file server in the back office. Someone left a backup share open to anyone on the network. The partners think the only thing on it is \"boring paperwork\".\n\nGet onto the server, then see what the night-time maintenance leaves lying around for you.",
+  "category": "Network",
+  "topic": "Privilege escalation",
+  "difficulty": "Hard",
+  "points": 60,
+  "containerPort": 80,
+  "ports": [80, 22, 445],
+  "needsKali": true,
+  "needsRoot": true,
+  "flags": [
+    {
+      "key": "office",
+      "title": "Into the office",
+      "hint": "An SMB share (port 445) is open to guests. A backup on it holds a password hash. Crack it with john and rockyou, then use it to log in over SSH as the user in the hash."
+    },
+    {
+      "key": "root",
+      "title": "After hours",
+      "hint": "A scheduled job runs as root every minute (look in /etc/cron.d). It runs a script you can write. Make the script do your bidding; next time it runs, it runs as root."
+    }
+  ]
+}
