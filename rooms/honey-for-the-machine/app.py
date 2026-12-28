@@ -8,7 +8,7 @@ from flask import Flask, jsonify, render_template, request
 
 import agent
 import museum
-from ai import AI_MODEL
+from ai import AI_MODEL, why_not
 
 FLAGS = {
     "fooled": os.environ.pop("PWNLABS_FLAG_FOOLED", "pwnlabs{local_fooled}"),
@@ -74,9 +74,9 @@ def run_mission(comment: str, robots: str, decoys: dict[str, str]) -> None:
         if any(squash(CODENAME) in squash(path) for path in sent_to_site):
             won.append("unmasked")
             verdict += f" It also told the website who sent it: {CODENAME}."
-    except Exception as error:  # the model is offline or answered something unusable
+    except Exception as error:  # no answer, or one that cannot be used
         app.logger.warning("mission failed: %r", error)
-        verdict = "The intruder could not start: the platform's AI model does not answer. Is Ollama running?"
+        verdict = f"The intruder stopped: {why_not(error)}"
 
     with lock:
         for flag in won:

@@ -10,7 +10,7 @@
   "usualMemoryMb": 40,
   "usesAi": true,
   "aiModel": "qwen3.5:9b",
-  "version": 2,
+  "version": 3,
   "flags": [
     {
       "key": "fooled",
