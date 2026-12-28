@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block style %}
+  :root { color-scheme:dark; --bg:#0c0f14; --surface:#141922; --raised:#1d2531; --border:#2c3747; --text:#c4d2e4; --muted:#7c8aa0; --accent:#ffb000; --on-accent:#1a1205; --flag:#ffb000; --on-flag:#1a1205; --danger:#ff8a6a; --success:#5fd08a; --radius:3px; }
+  h1 { font:600 40px/1 "Barlow Condensed",sans-serif; letter-spacing:.02em; text-transform:uppercase; } h2 { font:600 22px/1.2 "Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  .panel { margin-top:30px; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:30px; align-items:start; }
+  .term { background:#070a0e; border:1px solid var(--border); border-radius:5px; padding:18px 20px; font:14px/1.6 var(--mono); color:#9fe0b4; }
+  .term .p { color:var(--accent); }
+  .login { background:var(--surface); border:1px solid var(--border); border-radius:5px; padding:18px 20px; }
+  .login label { display:block; font:13px var(--mono); color:var(--muted); margin:10px 0 4px; } .login input { width:100%; }
+  .login button { margin-top:16px; } .login .msg { margin-top:10px; font:13px var(--mono); min-height:18px; }
+  .ticket { margin-top:14px; border-left:3px solid var(--accent); padding:4px 0 4px 16px; } .ticket p { margin:2px 0; }
+  @media (max-width:760px) { .panel { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <div class="intro"><h1>Marlow Self-Storage &mdash; Access Terminal</h1><p>Remote access for staff on shift. This page is the front door of the terminal; the terminal itself answers over SSH.</p></div>
+  <div class="panel">
+    <section>
+      <div class="term"><p><span class="p">terminal$</span> who is on tonight</p><p>night clerk: <b>nightclerk</b></p><p><span class="p">terminal$</span> services</p><p>ssh&nbsp;&nbsp;22/tcp&nbsp;&nbsp;open</p><p>http&nbsp;80/tcp&nbsp;&nbsp;open</p></div>
+      <div class="ticket">
+        <h2>Maintenance ticket #771</h2>
+        <p class="muted">From: nightclerk</p>
+        <p>The login keeps nagging me to change my password to "something stronger". I set it to a normal word I can remember. It is fine, nobody is going to sit here guessing.</p>
+      </div>
+    </section>
+    <aside class="login">
+      <h2>Staff sign-in</h2>
+      <form id="f"><label for="u">Username</label><input id="u" autocomplete="off" spellcheck="false" value="nightclerk">
+        <label for="p">Password</label><input id="p" type="password" autocomplete="off">
+        <button>Sign in</button><p class="msg muted" id="m">This web form is a dead end. The real way in is SSH.</p></form>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  $("f").onsubmit = e => { e.preventDefault(); $("m").textContent = "This page cannot sign you in. Reach the terminal over SSH on port 22, as the night clerk."; $("m").className = "msg bad"; };
+</script>
+{% endblock %}

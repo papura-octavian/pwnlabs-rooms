@@ -1,0 +1,25 @@
+{
+  "slug": "spare-key",
+  "title": "Spare Key",
+  "description": "Marlow Self-Storage lets staff reach the building's access terminal from home. There is a login page, but you were not given an account.\n\nThe night clerk's name is on the wall. Their password is not. Find a way in, then see how far the terminal lets you go.",
+  "category": "Network",
+  "topic": "SSH brute force",
+  "difficulty": "Easy",
+  "points": 20,
+  "containerPort": 80,
+  "ports": [22, 80],
+  "needsKali": true,
+  "needsRoot": true,
+  "flags": [
+    {
+      "key": "access",
+      "title": "In the clerk's seat",
+      "hint": "The terminal runs SSH on port 22. You have the clerk's name; their password is an ordinary word people pick when they are told to choose something memorable. A wordlist and hydra will find it."
+    },
+    {
+      "key": "root",
+      "title": "Keys to the building",
+      "hint": "Once in, ask what you are allowed to run as root with 'sudo -l'. A command that can read or run files is enough to become root. GTFOBins shows how for each one."
+    }
+  ]
+}
