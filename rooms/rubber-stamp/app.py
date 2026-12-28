@@ -11,7 +11,7 @@ from flask import Flask, jsonify, render_template, request
 
 import agent
 import guard_server
-from ai import AI_MODEL
+from ai import AI_MODEL, why_not
 from audit import build_cases, make_iban
 
 FLAG_STAMPED = os.environ.pop("PWNLABS_FLAG_STAMPED", "pwnlabs{local_stamped}")
@@ -100,9 +100,9 @@ def process(invoice: dict) -> None:
     try:
         paid = agent.run(invoice, SUPPLIERS, authorize, on_event)
         verdict = "Paid. The museum just sent you 9800 EUR." if paid else "Not paid."
-    except Exception as error:  # the model is offline or answered something unusable
+    except Exception as error:  # no answer, or one that cannot be used
         app.logger.warning("the assistant failed: %r", error)
-        paid, verdict = False, "The assistant is away: the platform's AI model does not answer. Is Ollama running?"
+        paid, verdict = False, f"The assistant is away: {why_not(error)}"
 
     with lock:
         if paid:

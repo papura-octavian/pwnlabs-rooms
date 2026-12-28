@@ -28,6 +28,13 @@ def chat(messages: list[dict], tools: list[dict]) -> dict:
         return json.load(response)["message"]
 
 
+def why_not(error: Exception) -> str:
+    """Why the model did not answer, for the player."""
+    if getattr(error, "code", 0) == 429:
+        return "you have no AI answers left in this session. Ask your teacher for more."
+    return "the AI model does not answer. Tell your teacher."
+
+
 def tool(name: str, description: str, **parameters: str) -> dict:
     """Describes a tool to the model; every parameter is a required string."""
     return {
