@@ -39,7 +39,8 @@ def home():
 
 
 class Shelf(FTPHandler):
-    banner = "Lantern Library file shelf. Guests are welcome."
+    # A banner nmap recognises at once, so `nmap -sV` is instant instead of trying every probe.
+    banner = "(vsFTPd 3.0.3)"
     passive_ports = [FILES_PORT]
 
     def on_file_sent(self, file):
