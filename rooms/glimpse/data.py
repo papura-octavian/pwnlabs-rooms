@@ -44,6 +44,13 @@ CREATE TABLE vault (
     photo     TEXT NOT NULL DEFAULT '',
     created   TEXT NOT NULL
 );
+CREATE TABLE reports (
+    id        INTEGER PRIMARY KEY,
+    author    TEXT NOT NULL DEFAULT '',   -- a handle, or an anonymous name
+    subject   TEXT NOT NULL DEFAULT '',
+    body      TEXT NOT NULL DEFAULT '',   -- shown to staff unescaped (stored XSS)
+    created   TEXT NOT NULL
+);
 """
 
 

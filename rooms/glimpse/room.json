@@ -11,6 +11,7 @@
   "needsKali": true,
   "needsRoot": true,
   "hiddenFlags": true,
+  "usualMemoryMb": 128,
   "flags": [
     { "key": "exif_gps", "title": "Where the photo was taken" },
     { "key": "api_leak", "title": "More than the profile shows" },

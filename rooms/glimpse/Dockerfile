@@ -39,7 +39,7 @@ RUN ssh-keygen -A && mkdir -p /run/sshd \
 # way to root. (Wired up fully in the escalation slice.)
 RUN echo 'www ALL=(root) NOPASSWD: /usr/bin/tar' > /etc/sudoers.d/www && chmod 440 /etc/sudoers.d/www
 
-COPY app.py data.py ./
+COPY app.py data.py wifi.py ./
 COPY static ./static
 
 EXPOSE 8090 22
