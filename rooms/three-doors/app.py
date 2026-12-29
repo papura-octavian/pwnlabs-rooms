@@ -41,7 +41,8 @@ def search():
     try:
         rows = db().execute(query).fetchall()
     except sqlite3.Error as error:
-        return jsonify(error=str(error), query=query), 400
+        # Not an error of the lab: the page shows the query next to what the database says about it.
+        return jsonify(error=str(error), query=query)
     if any(BACKUP_TOKEN in str(cell) or flag("database") in str(cell) for row in rows for cell in row):
         room.give("database")
     return jsonify(query=query, rows=rows)
