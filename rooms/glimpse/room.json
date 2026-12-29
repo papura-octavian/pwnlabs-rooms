@@ -1,0 +1,47 @@
+{
+  "slug": "glimpse",
+  "title": "Glimpse",
+  "description": "Glimpse is a photo-sharing app: profiles, posts, disappearing photos, private messages, and a \"My Eyes Only\" vault for the pictures people keep to themselves.\n\nYour target is one account, Dana Marin (@dana_m). You start with nothing but her public profile and a Kali machine. Get in — there is more than one way — and then go through everything the account touches: her messages, the photos she was sent, the vault behind its PIN, the friends who trust her, and the server the whole app runs on.\n\nTwenty-four flags are hidden across it. Find as many as you can, in any order. You get no hints: a flag tells you its name only once you hold it. Your progress is saved, even if your lab stops.",
+  "category": "Network",
+  "topic": "Account takeover",
+  "difficulty": "RedTeam",
+  "points": 240,
+  "containerPort": 8090,
+  "ports": [8090, 22],
+  "needsKali": true,
+  "needsRoot": true,
+  "hiddenFlags": true,
+  "flags": [
+    { "key": "exif_gps", "title": "Where the photo was taken" },
+    { "key": "api_leak", "title": "More than the profile shows" },
+    { "key": "doc_meta", "title": "Who made the file" },
+    { "key": "wpa_psk", "title": "The key to the home network" },
+    { "key": "login_brute", "title": "In through the front door" },
+    { "key": "login_wifi", "title": "The same key twice" },
+    { "key": "login_xss", "title": "Borrowed from her browser" },
+    { "key": "login_ssh", "title": "A shell on the server" },
+    { "key": "dm_note", "title": "Left in a conversation" },
+    { "key": "dm_encoded", "title": "Scrambled in a message" },
+    { "key": "dm_photo_gps", "title": "A place in a private photo" },
+    { "key": "steg_photo", "title": "Hidden inside the picture" },
+    { "key": "vault_pin", "title": "Past the four digits" },
+    { "key": "vault_secret", "title": "My Eyes Only" },
+    { "key": "deleted_dm", "title": "The message she unsent" },
+    { "key": "aes_blob", "title": "Sealed in the chat" },
+    { "key": "friend_account", "title": "Into a friend's account" },
+    { "key": "idor_reports", "title": "Someone else's report" },
+    { "key": "jwt_admin", "title": "Signed as an admin" },
+    { "key": "admin_users", "title": "The whole address book" },
+    { "key": "ssrf_internal", "title": "The server's own errand" },
+    { "key": "lfi_config", "title": "Below the web root" },
+    { "key": "cmdi_tool", "title": "Through the admin tool" },
+    { "key": "root", "title": "The keys to the box" }
+  ],
+  "companions": [
+    {
+      "name": "viewer",
+      "image": "pwnlabs/page-reader:latest",
+      "memoryMb": 384
+    }
+  ]
+}
