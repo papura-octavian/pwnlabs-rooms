@@ -178,11 +178,11 @@ def front(index: list[dict]) -> str:
 def room_page(room: dict, folder: pathlib.Path, names: list[str], package: pathlib.Path, index: list[dict]) -> str:
     category = CATEGORIES[room["category"]][0]
     text = "".join(f"<p>{e(part)}</p>" for part in room["description"].split("\n\n"))
-    hints = "".join(f'<li><h4>{e(flag["title"])}</h4><p>{e(flag["hint"])}</p></li>' for flag in room["flags"])
+    hints = "".join(f'<li><h4>{e(flag["title"])}</h4>{f"<p>{e(flag['hint'])}</p>" if flag["hint"] else ""}</li>' for flag in room["flags"])
     topic = f'<p>What it is about: <strong>{e(room["topic"])}</strong>.</p>' if room["topic"] else ""
     facts = {
         "Level": level(room),
-        "Flags": f'{len(room["flags"])}, for {int(room["points"])} points',
+        "Flags": f'{len(room["flags"])}{" hidden" if room["hiddenFlags"] else ""}, for {int(room["points"])} points',
         "Students need": "The Kali of pwnlabs" if room["isMachine"] else "Kali" if room["needsKali"] else "A browser",
         "Rights": "Root inside the lab" if room["needsRoot"] else "",
         "Players": "Two, against each other" if room["players"] > 1 else "",
@@ -206,7 +206,7 @@ def room_page(room: dict, folder: pathlib.Path, names: list[str], package: pathl
 {machines(room)}
 <h2>For teachers</h2>
 <p class="note">From here on the answers are visible.</p>
-{fold("Hints", "One for each flag", topic + f'<ol class="hints">{hints}</ol>')}
+{fold("The flags" if room["hiddenFlags"] else "Hints", "Students see only how many there are" if room["hiddenFlags"] else "One for each flag", topic + f'<ol class="hints">{hints}</ol>')}
 {fold("How it works and how it is solved", "Step by step", f'<div class="prose">{walkthrough(folder, room["description"])}</div>')}
 {fold("Files", f"{len(names)} in the zip", files(folder, names))}
 </article>

@@ -36,7 +36,7 @@ LARGEST_MB = 20
 NAMES = {str: "a text", int: "a number above 0", bool: "true or false", list: "a list"}
 FIELDS = (("title", str, True), ("description", str, True), ("containerPort", int, True), ("points", int, True), ("flags", list, True),
           ("topic", str, False), ("author", str, False), ("version", int, False), ("players", int, False), ("usualMemoryMb", int, False),
-          ("needsKali", bool, False), ("usesAi", bool, False), ("aiModel", str, False), ("companions", list, False), ("ports", list, False), ("needsRoot", bool, False))
+          ("needsKali", bool, False), ("usesAi", bool, False), ("aiModel", str, False), ("companions", list, False), ("ports", list, False), ("needsRoot", bool, False), ("hiddenFlags", bool, False))
 
 
 def problems(folder: pathlib.Path, room: dict) -> list[str]:
@@ -72,7 +72,9 @@ def problems(folder: pathlib.Path, room: dict) -> list[str]:
     need(room.get("usesAi") is True if model is not None else not room.get("usesAi"), 'a room with an AI needs both "usesAi": true and "aiModel", the model it was tested with')
     need(type(model) is not str or bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/:-]{0,99}", model)), 'aiModel must be the name of a model in Ollama, for example "qwen3.5:9b"')
     flags = room.get("flags", [])
-    need(bool(flags) and all(type(flag.get(key)) is str and flag[key] for flag in flags for key in ("key", "title", "hint")), "every flag needs key, title and hint")
+    texts = ("key", "title") if room.get("hiddenFlags") else ("key", "title", "hint")
+    need(bool(flags) and all(type(flag.get(key)) is str and flag[key] for flag in flags for key in texts), f"every flag needs {', '.join(texts[:-1])} and {texts[-1]}")
+    need(not room.get("hiddenFlags") or not any(flag.get("hint") for flag in flags), "a room with hidden flags gives no hints")
     need(len({flag.get("key") for flag in flags}) == len(flags), "two flags have the same key")
     for name in ("Dockerfile", "README.md", "cover.webp"):
         need((folder / name).is_file(), f"{name} is missing")
@@ -122,7 +124,8 @@ def describe(room: dict, package: pathlib.Path, added: str | None) -> dict:
         "topic": room.get("topic"), "needsKali": room.get("needsKali", False), "usesAi": room.get("usesAi", False), "aiModel": room.get("aiModel"),
         "players": room.get("players", 1), "isMachine": bool(room.get("ports")),
         "needsRoot": any(machine.get("needsRoot") for machine in (room, *room.get("companions", []))), "memoryMb": room.get("usualMemoryMb"),
-        "flags": [{"title": flag["title"], "hint": flag["hint"]} for flag in room["flags"]],
+        "hiddenFlags": room.get("hiddenFlags", False),
+        "flags": [{"title": flag["title"], "hint": flag.get("hint", "")} for flag in room["flags"]],
         "machines": [{"name": c["name"], "behind": c.get("behind"), "memoryMb": c.get("memoryMb")} for c in room.get("companions", [])],
         "file": package.name, "sha256": hashlib.sha256(package.read_bytes()).hexdigest(), "image": f"{slug}.webp",
     }
