@@ -13,7 +13,12 @@ ADDRESS = "https://papura-octavian.github.io/pwnlabs-rooms/"
 # Folders of the site, so no room can have these names.
 RESERVED = ("assets", "make-a-room")
 
-LEVELS = ("Intro", "Easy", "Medium", "Hard")
+LEVELS = ("Intro", "Easy", "Medium", "Hard", "RedTeam")
+LEVEL_NAMES = {"RedTeam": "Red Team"}
+
+
+def level_name(level: str) -> str:
+    return LEVEL_NAMES.get(level, level)
 CATEGORIES = {
     "Web": ("Web", "Shops, clinics and small tools that trust their visitors a little too much."),
     "Ai": ("AI", "Assistants and models that can be talked into things, and the guards around them."),
@@ -91,13 +96,13 @@ def document(title: str, description: str, body: str, up: str, here: str, path: 
 
 def level(room: dict) -> str:
     steps = LEVELS.index(room["difficulty"]) + 1
-    return f'<span class="level"><span class="steps" aria-hidden="true">{"".join(f"<i{" class=on" if n < steps else ""}></i>" for n in range(4))}</span>{room["difficulty"]}</span>'
+    return f'<span class="level"><span class="steps" aria-hidden="true">{"".join(f"<i{" class=on" if n < steps else ""}></i>" for n in range(len(LEVELS)))}</span>{level_name(room["difficulty"])}</span>'
 
 
 def card(room: dict, up: str, heading: str = "h3") -> str:
     needs = [plural(len(room["flags"]), "flag")]
     needs += ["two players"] * (room["players"] > 1) + ["the Kali of pwnlabs" if room["isMachine"] else "Kali"] * room["needsKali"] + ["AI model"] * room["usesAi"]
-    words = " ".join([room["title"], CATEGORIES[room["category"]][0], room["category"], room["difficulty"], room["topic"] or "", room["author"],
+    words = " ".join([room["title"], CATEGORIES[room["category"]][0], room["category"], level_name(room["difficulty"]), room["topic"] or "", room["author"],
                       "duel" if room["players"] > 1 else "", *needs, room["description"]]).lower()
     return (f'<li data-category="{room["category"]}" data-level="{room["difficulty"]}" data-words="{e(re.sub(r"\s+", " ", words))}">'
             f'<a href="{up}{room["slug"]}/"><img src="{up}{room["image"]}" alt="" loading="lazy" width="1200" height="675">'
@@ -156,7 +161,7 @@ def walkthrough(folder: pathlib.Path, description: str) -> str:
 def front(index: list[dict]) -> str:
     known = [category for category in CATEGORIES if any(room["category"] == category for room in index)]
     choices = "".join(f'<button type="button" data-category="{key}" aria-pressed="false">{CATEGORIES[key][0]}</button>' for key in known)
-    levels = "".join(f'<button type="button" data-level="{name}" aria-pressed="false">{name}</button>' for name in LEVELS)
+    levels = "".join(f'<button type="button" data-level="{name}" aria-pressed="false">{level_name(name)}</button>' for name in LEVELS)
     groups = "".join(
         f'<section class="group" aria-labelledby="{key.lower()}"><div class="about"><h2 id="{key.lower()}">{CATEGORIES[key][0]}</h2><p>{CATEGORIES[key][1]}</p></div>'
         f'<ul class="rooms">{"".join(card(room, "") for room in sorted((r for r in index if r["category"] == key), key=lambda r: (LEVELS.index(r["difficulty"]), r["title"])))}</ul></section>'

@@ -26,7 +26,7 @@ ROOT = pathlib.Path(__file__).parent.parent
 ROOMS, SITE, TEMPLATE = ROOT / "rooms", ROOT / "site", ROOT / "template"
 
 CATEGORIES = ("Web", "Ai", "Network", "Pivoting", "Defense", "Forensics", "Crypto", "Reverse", "Pwn", "Osint")
-LEVELS = ("Intro", "Easy", "Medium", "Hard")
+LEVELS = ("Intro", "Easy", "Medium", "Hard", "RedTeam")
 # Machines that come with pwnlabs, so no room brings them.
 WITH_PWNLABS = ("code-runner", "page-reader")
 NOT_PACKED = ("cover.webp", "README.md")
