@@ -1,0 +1,34 @@
+{
+  "slug": "northwind",
+  "title": "Northwind",
+  "description": "Northwind Traders imports food and drink from all over the world and sells it on to shops. This is their customer portal, where buyers track orders and the staff run the warehouse behind the scenes.\n\nIt is a whole, working site, built in a hurry over several years by people who have long since left. Twelve flags are hidden across it, from the front page to the staff tools. Find as many as you can, in any order. You get no hints here: a flag tells you its name only once you hold it. Your progress is saved, even if your lab stops.",
+  "category": "Web",
+  "topic": "Web application security",
+  "difficulty": "Hard",
+  "points": 120,
+  "containerPort": 8090,
+  "usualMemoryMb": 135,
+  "needsKali": true,
+  "hiddenFlags": true,
+  "flags": [
+    { "key": "recon", "title": "Left in the open" },
+    { "key": "idor", "title": "Someone else's order" },
+    { "key": "sqli", "title": "The whole catalogue, and more" },
+    { "key": "traversal", "title": "Below the web root" },
+    { "key": "ssrf", "title": "The server's errand" },
+    { "key": "logic", "title": "A very good deal" },
+    { "key": "cookie", "title": "An old way back in" },
+    { "key": "massassign", "title": "More than a customer" },
+    { "key": "jwt", "title": "Signed, never checked" },
+    { "key": "cmdi", "title": "Through the diagnostics" },
+    { "key": "ssti", "title": "The template answered" },
+    { "key": "xss", "title": "In the staff's browser" }
+  ],
+  "companions": [
+    {
+      "name": "clerk",
+      "image": "pwnlabs/page-reader:latest",
+      "memoryMb": 384
+    }
+  ]
+}
