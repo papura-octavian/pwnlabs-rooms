@@ -84,6 +84,8 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 40px; justify-content: space-b
 .steps { display: inline-flex; gap: 2px; }
 .steps i { width: 5px; height: 12px; border-radius: 1px; background: var(--border); }
 .steps .on { background: var(--accent); }
+.red-team svg { flex: none; margin: -3px 0; color: var(--text); }
+.red-team b { color: var(--text); letter-spacing: .04em; }
 
 /* ---- one room ---- */
 .back { margin: 20px 0 14px; color: var(--muted); }

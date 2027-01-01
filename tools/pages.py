@@ -94,9 +94,21 @@ def document(title: str, description: str, body: str, up: str, here: str, path: 
 
 # ---- pieces ----
 
+# Above the four bars: a red hat with glasses, the same as in pwnlabs (client/src/app/shared/level).
+RED_HAT = ('<svg viewBox="0 0 24 20" width="24" height="20" aria-hidden="true">'
+           '<path fill="#e8283c" d="M6.3 8.6C6.5 4.4 7.7 1.5 9.7 1.5c1 0 1.5.8 2.3.8s1.3-.8 2.3-.8c2 0 3.2 2.9 3.4 7.1z"/>'
+           '<path fill="#8c1020" d="M6.3 6.9h11.4l.2 3H6.1z"/>'
+           '<path fill="#e8283c" d="M1 8c2.8 1 6.5 1.3 11 1.3S20.2 9 23 8c.3 2.3-4.6 3.9-11 3.9S.7 10.3 1 8z"/>'
+           '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+           '<circle cx="7.9" cy="16.4" r="2.85"/><circle cx="16.1" cy="16.4" r="2.85"/><path d="M10.8 16c.7-.6 1.7-.6 2.4 0"/></g></svg>')
+
+
 def level(room: dict) -> str:
-    steps = LEVELS.index(room["difficulty"]) + 1
-    return f'<span class="level"><span class="steps" aria-hidden="true">{"".join(f"<i{" class=on" if n < steps else ""}></i>" for n in range(len(LEVELS)))}</span>{level_name(room["difficulty"])}</span>'
+    if room["difficulty"] == "RedTeam":
+        return f'<span class="level red-team">{RED_HAT}<b>RED TEAM</b></span>'
+    bars = [name for name in LEVELS if name != "RedTeam"]
+    steps = bars.index(room["difficulty"]) + 1
+    return f'<span class="level"><span class="steps" aria-hidden="true">{"".join(f"<i{" class=on" if n < steps else ""}></i>" for n in range(len(bars)))}</span>{level_name(room["difficulty"])}</span>'
 
 
 def card(room: dict, up: str, heading: str = "h3") -> str:
