@@ -38,6 +38,9 @@ USERS = [
 
 def db():
     conn = sqlite3.connect(DB_PATH)
+    # sqlmap tests for a delay by asking SQLite for 250 MB of random text, more than the whole room has.
+    # Past this limit it gets an SQL error instead, and the room stays up.
+    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
     conn.row_factory = sqlite3.Row
     return conn
 

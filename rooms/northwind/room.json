@@ -6,7 +6,7 @@
   "topic": "Web application security",
   "difficulty": "RedTeam",
   "points": 120,
-  "version": 2,
+  "version": 3,
   "containerPort": 8090,
   "usualMemoryMb": 135,
   "needsKali": true,

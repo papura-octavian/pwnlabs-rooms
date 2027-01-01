@@ -7,6 +7,7 @@
   "topic": "SQL injection",
   "difficulty": "Easy",
   "points": 20,
+  "version": 2,
   "containerPort": 8349,
   "usualMemoryMb": 35,
   "flags": [

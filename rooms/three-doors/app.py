@@ -17,6 +17,9 @@ BACKUP_TOKEN = os.environ.get("BACKUP_TOKEN", "bkp-shared-token-42")
 
 def db() -> sqlite3.Connection:
     con = sqlite3.connect(":memory:")
+    # sqlmap tests for a delay by asking SQLite for 250 MB of random text, more than the whole room has.
+    # Past this limit it gets an SQL error instead, and the room stays up.
+    con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
     con.executescript("""
         CREATE TABLE products (id INTEGER, name TEXT, price TEXT, stock TEXT);
         INSERT INTO products VALUES (1,'Rope, 20 m','9.90','in stock'),(2,'Brass hook','3.40','in stock'),
